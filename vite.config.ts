@@ -10,7 +10,13 @@ import { loadEnv } from "vite";
 // Vite only exposes VITE_* variables, and only to the browser. The server code
 // reads its secrets from process.env, so load them from .env.local for local
 // dev. In production the host provides these variables directly.
-const SERVER_ENV = ["DATABASE_URL", "RESEND_API_KEY", "ADMIN_NOTIFY_EMAIL", "EMAIL_FROM", "SITE_URL"];
+const SERVER_ENV = [
+  "DATABASE_URL",
+  "RESEND_API_KEY",
+  "ADMIN_NOTIFY_EMAIL",
+  "EMAIL_FROM",
+  "SITE_URL",
+];
 const localEnv = loadEnv("development", process.cwd(), "");
 for (const name of SERVER_ENV) {
   if (localEnv[name] && !process.env[name]) process.env[name] = localEnv[name];

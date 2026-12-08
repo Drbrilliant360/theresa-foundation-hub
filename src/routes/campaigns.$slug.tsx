@@ -17,7 +17,9 @@ export const Route = createFileRoute("/campaigns/$slug")({
   loader: ({ params }) => loadPublic(() => getCampaign({ data: { slug: params.slug } })),
   // Name the campaign in the tab, search results and shared-link previews.
   head: ({ loaderData: campaign }) => {
-    const title = campaign ? `${campaign.title} — Theresa Foundation` : "Campaign — Theresa Foundation";
+    const title = campaign
+      ? `${campaign.title} — Theresa Foundation`
+      : "Campaign — Theresa Foundation";
     const description =
       campaign?.summary || "Campaign details, fundraising progress and how to support it.";
     return {

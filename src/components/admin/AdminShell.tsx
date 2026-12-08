@@ -32,7 +32,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const currentPage = nav.find((item) => item.exact ? pathname === item.to : pathname.startsWith(item.to));
+  const currentPage = nav.find((item) =>
+    item.exact ? pathname === item.to : pathname.startsWith(item.to),
+  );
 
   return (
     <div className="admin-workspace flex min-h-dvh min-w-0 bg-surface">
@@ -80,25 +82,59 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-30 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-background px-4 py-2 lg:hidden">
           <div className="min-w-0">
             <p className="text-xs text-muted-foreground">Admin Panel</p>
-            <p className="truncate font-display font-semibold">{currentPage?.label ?? "Overview"}</p>
+            <p className="truncate font-display font-semibold">
+              {currentPage?.label ?? "Overview"}
+            </p>
           </div>
-          <Button variant="outline" size="icon" className="size-11 shrink-0" aria-label="Open admin menu" onClick={() => setMenuOpen(true)}>
+          <Button
+            variant="outline"
+            size="icon"
+            className="size-11 shrink-0"
+            aria-label="Open admin menu"
+            onClick={() => setMenuOpen(true)}
+          >
             <Menu />
           </Button>
         </header>
         <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
           <DialogContent className="sm:max-w-sm">
-            <DialogHeader><DialogTitle>Admin Panel</DialogTitle></DialogHeader>
+            <DialogHeader>
+              <DialogTitle>Admin Panel</DialogTitle>
+            </DialogHeader>
             <nav aria-label="Admin navigation" className="grid grid-cols-2 gap-2">
               {nav.map((item) => (
-                <Link key={item.to} to={item.to} activeOptions={{ exact: item.exact }} activeProps={{ className: "bg-primary/10 text-primary font-semibold" }} onClick={() => setMenuOpen(false)} className="flex min-h-12 min-w-0 items-center gap-2 rounded-md px-3 py-3 text-sm text-muted-foreground hover:bg-muted">
-                  <item.icon className="size-4 shrink-0" /><span className="truncate">{item.label}</span>
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  activeOptions={{ exact: item.exact }}
+                  activeProps={{ className: "bg-primary/10 text-primary font-semibold" }}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex min-h-12 min-w-0 items-center gap-2 rounded-md px-3 py-3 text-sm text-muted-foreground hover:bg-muted"
+                >
+                  <item.icon className="size-4 shrink-0" />
+                  <span className="truncate">{item.label}</span>
                 </Link>
               ))}
             </nav>
             <div className="grid grid-cols-2 gap-2 border-t border-border pt-4">
-              <Button asChild variant="outline" className="min-h-11"><Link to="/" onClick={() => setMenuOpen(false)}><Home />View site</Link></Button>
-              <Button variant="ghost" className="min-h-11" onClick={async () => { await signOut(); setMenuOpen(false); navigate({ to: "/auth", replace: true }); }}><LogOut />Sign out</Button>
+              <Button asChild variant="outline" className="min-h-11">
+                <Link to="/" onClick={() => setMenuOpen(false)}>
+                  <Home />
+                  View site
+                </Link>
+              </Button>
+              <Button
+                variant="ghost"
+                className="min-h-11"
+                onClick={async () => {
+                  await signOut();
+                  setMenuOpen(false);
+                  navigate({ to: "/auth", replace: true });
+                }}
+              >
+                <LogOut />
+                Sign out
+              </Button>
             </div>
           </DialogContent>
         </Dialog>

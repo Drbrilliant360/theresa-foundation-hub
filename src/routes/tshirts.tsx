@@ -46,7 +46,9 @@ function Tshirts() {
 
       <section className="container-page grid gap-6 py-10 sm:grid-cols-2 sm:py-14 lg:grid-cols-3">
         {isLoading
-          ? Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-96 rounded-xl" />)
+          ? Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className="h-96 rounded-xl" />
+            ))
           : (data ?? []).map((t) => (
               <Card key={t.id} className="overflow-hidden p-0">
                 <img
@@ -60,8 +62,12 @@ function Tshirts() {
                 />
                 <div className="space-y-3 p-5">
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
-                    <h3 className="min-w-0 break-words font-display text-lg font-semibold">{t.name}</h3>
-                    <Badge variant="secondary" className="shrink-0">{formatTZS(t.min_donation_amount)}+</Badge>
+                    <h3 className="min-w-0 break-words font-display text-lg font-semibold">
+                      {t.name}
+                    </h3>
+                    <Badge variant="secondary" className="shrink-0">
+                      {formatTZS(t.min_donation_amount)}+
+                    </Badge>
                   </div>
                   <p className="text-sm text-muted-foreground">{t.description}</p>
                   <div className="grid gap-2 sm:grid-cols-2">

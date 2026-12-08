@@ -23,7 +23,6 @@ export const Route = createFileRoute("/_authenticated/admin/messages")({
   component: AdminMessages,
 });
 
-
 function AdminMessages() {
   const { data: messages } = useAdminMessages();
   const invalidate = useInvalidateAdmin();
@@ -40,10 +39,12 @@ function AdminMessages() {
     void invalidate("messages");
   };
 
-
   return (
     <>
-      <AdminPageTitle title="Messages" description="Enquiries submitted through the contact form." />
+      <AdminPageTitle
+        title="Messages"
+        description="Enquiries submitted through the contact form."
+      />
 
       <div className="grid gap-4">
         {(messages ?? []).map((m) => (
@@ -65,7 +66,9 @@ function AdminMessages() {
                 </Button>
               </div>
             </div>
-            <p className="mt-3 whitespace-pre-wrap break-words text-sm text-muted-foreground">{m.message}</p>
+            <p className="mt-3 whitespace-pre-wrap break-words text-sm text-muted-foreground">
+              {m.message}
+            </p>
           </Card>
         ))}
         {!(messages ?? []).length && (

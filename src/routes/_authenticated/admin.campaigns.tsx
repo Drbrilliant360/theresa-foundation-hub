@@ -36,12 +36,14 @@ export const Route = createFileRoute("/_authenticated/admin/campaigns")({
       { title: "Campaigns — Admin — Theresa Foundation" },
       { name: "description", content: "Manage fundraising campaigns for the Theresa Foundation." },
       { property: "og:title", content: "Campaigns — Admin — Theresa Foundation" },
-      { property: "og:description", content: "Manage fundraising campaigns for the Theresa Foundation." },
+      {
+        property: "og:description",
+        content: "Manage fundraising campaigns for the Theresa Foundation.",
+      },
     ],
   }),
   component: AdminCampaigns,
 });
-
 
 type Draft = {
   id?: string;
@@ -82,7 +84,12 @@ function AdminCampaigns() {
     setSaving(true);
     const payload = {
       title: draft.title,
-      slug: draft.slug || draft.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+      slug:
+        draft.slug ||
+        draft.title
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, ""),
       summary: draft.summary,
       description: draft.description,
       category: draft.category,
@@ -116,7 +123,6 @@ function AdminCampaigns() {
     void invalidate("campaigns");
   };
 
-
   return (
     <>
       <AdminPageTitle
@@ -143,45 +149,66 @@ function AdminCampaigns() {
           <tbody>
             {(campaigns ?? []).map((c) => (
               <tr key={c.id} className="border-b border-border last:border-0">
-                <td className="p-3" data-label="Campaign"><div>
-                  <p className="font-medium">{c.title}</p>
-                  <p className="text-xs text-muted-foreground">/{c.slug}</p>
-                </div></td>
-                <td className="p-3 text-muted-foreground" data-label="Category"><div>{c.category}</div></td>
-                <td className="p-3" data-label="Raised / Goal"><div>
-                  {formatTZS(c.raised_amount)}{" "}
-                  <span className="text-muted-foreground">/ {formatTZS(c.goal_amount)}</span>
-                </div></td>
-                <td className="p-3" data-label="Status"><div>
-                  <Badge variant={c.status === "active" ? "default" : "secondary"}>{c.status}</Badge>
-                  {c.featured && <Badge variant="outline" className="ml-2">Featured</Badge>}
-                </div></td>
-                <td className="p-3 text-right" data-label="Actions"><div>
-                  <Button
-                    size="icon"
-                    aria-label={`Edit ${c.title}`}
-                    variant="ghost"
-                    onClick={() =>
-                      setDraft({
-                        id: c.id,
-                        title: c.title,
-                        slug: c.slug,
-                        summary: c.summary,
-                        description: c.description,
-                        category: c.category,
-                        image_key: c.image_key,
-                        goal_amount: String(c.goal_amount),
-                        status: c.status,
-                        featured: c.featured,
-                      })
-                    }
-                  >
-                    <Pencil className="size-4" />
-                  </Button>
-                  <Button size="icon" variant="ghost" aria-label={`Delete ${c.title}`} onClick={() => void remove(c.id, c.title)}>
-                    <Trash2 className="size-4 text-destructive" />
-                  </Button>
-                </div></td>
+                <td className="p-3" data-label="Campaign">
+                  <div>
+                    <p className="font-medium">{c.title}</p>
+                    <p className="text-xs text-muted-foreground">/{c.slug}</p>
+                  </div>
+                </td>
+                <td className="p-3 text-muted-foreground" data-label="Category">
+                  <div>{c.category}</div>
+                </td>
+                <td className="p-3" data-label="Raised / Goal">
+                  <div>
+                    {formatTZS(c.raised_amount)}{" "}
+                    <span className="text-muted-foreground">/ {formatTZS(c.goal_amount)}</span>
+                  </div>
+                </td>
+                <td className="p-3" data-label="Status">
+                  <div>
+                    <Badge variant={c.status === "active" ? "default" : "secondary"}>
+                      {c.status}
+                    </Badge>
+                    {c.featured && (
+                      <Badge variant="outline" className="ml-2">
+                        Featured
+                      </Badge>
+                    )}
+                  </div>
+                </td>
+                <td className="p-3 text-right" data-label="Actions">
+                  <div>
+                    <Button
+                      size="icon"
+                      aria-label={`Edit ${c.title}`}
+                      variant="ghost"
+                      onClick={() =>
+                        setDraft({
+                          id: c.id,
+                          title: c.title,
+                          slug: c.slug,
+                          summary: c.summary,
+                          description: c.description,
+                          category: c.category,
+                          image_key: c.image_key,
+                          goal_amount: String(c.goal_amount),
+                          status: c.status,
+                          featured: c.featured,
+                        })
+                      }
+                    >
+                      <Pencil className="size-4" />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      aria-label={`Delete ${c.title}`}
+                      onClick={() => void remove(c.id, c.title)}
+                    >
+                      <Trash2 className="size-4 text-destructive" />
+                    </Button>
+                  </div>
+                </td>
               </tr>
             ))}
             {!isLoading && !(campaigns ?? []).length && (
@@ -204,44 +231,89 @@ function AdminCampaigns() {
             <div className="space-y-4">
               <div>
                 <Label htmlFor="title">Title</Label>
-                <Input id="title" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
+                <Input
+                  id="title"
+                  value={draft.title}
+                  onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+                />
               </div>
               <div>
                 <Label htmlFor="slug">Slug</Label>
-                <Input id="slug" placeholder="auto from title" value={draft.slug} onChange={(e) => setDraft({ ...draft, slug: e.target.value })} />
+                <Input
+                  id="slug"
+                  placeholder="auto from title"
+                  value={draft.slug}
+                  onChange={(e) => setDraft({ ...draft, slug: e.target.value })}
+                />
               </div>
               <div>
                 <Label htmlFor="summary">Summary</Label>
-                <Input id="summary" value={draft.summary} onChange={(e) => setDraft({ ...draft, summary: e.target.value })} />
+                <Input
+                  id="summary"
+                  value={draft.summary}
+                  onChange={(e) => setDraft({ ...draft, summary: e.target.value })}
+                />
               </div>
               <div>
                 <Label htmlFor="description">Description</Label>
-                <Textarea id="description" rows={4} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
+                <Textarea
+                  id="description"
+                  rows={4}
+                  value={draft.description}
+                  onChange={(e) => setDraft({ ...draft, description: e.target.value })}
+                />
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <Label htmlFor="category">Category</Label>
-                  <Input id="category" value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} />
+                  <Input
+                    id="category"
+                    value={draft.category}
+                    onChange={(e) => setDraft({ ...draft, category: e.target.value })}
+                  />
                 </div>
                 <div>
                   <Label htmlFor="goal">Goal (TZS)</Label>
-                  <Input id="goal" type="number" value={draft.goal_amount} onChange={(e) => setDraft({ ...draft, goal_amount: e.target.value })} />
+                  <Input
+                    id="goal"
+                    type="number"
+                    value={draft.goal_amount}
+                    onChange={(e) => setDraft({ ...draft, goal_amount: e.target.value })}
+                  />
                 </div>
                 <div>
                   <Label>Image</Label>
-                  <Select value={draft.image_key} onValueChange={(v) => setDraft({ ...draft, image_key: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                  <Select
+                    value={draft.image_key}
+                    onValueChange={(v) => setDraft({ ...draft, image_key: v })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
                     <SelectContent>
-                      {IMAGE_KEYS.map((k) => <SelectItem key={k} value={k}>{k}</SelectItem>)}
+                      {IMAGE_KEYS.map((k) => (
+                        <SelectItem key={k} value={k}>
+                          {k}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div>
                   <Label>Status</Label>
-                  <Select value={draft.status} onValueChange={(v) => setDraft({ ...draft, status: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                  <Select
+                    value={draft.status}
+                    onValueChange={(v) => setDraft({ ...draft, status: v })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
                     <SelectContent>
-                      {STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                      {STATUSES.map((s) => (
+                        <SelectItem key={s} value={s}>
+                          {s}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -257,8 +329,12 @@ function AdminCampaigns() {
             </div>
           )}
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setDraft(null)}>Cancel</Button>
-            <Button disabled={saving} onClick={() => void save()}>{saving ? "Saving…" : "Save"}</Button>
+            <Button variant="ghost" onClick={() => setDraft(null)}>
+              Cancel
+            </Button>
+            <Button disabled={saving} onClick={() => void save()}>
+              {saving ? "Saving…" : "Save"}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

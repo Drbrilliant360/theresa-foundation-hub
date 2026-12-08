@@ -115,8 +115,8 @@ function DonatePage() {
             <p className="mt-2 text-muted-foreground">
               We've noted your wish to give {formatTZS(receipt.amount)}
               {frequency === "monthly" ? " every month" : ""}
-              {selected ? ` to ${selected.title}` : ""}. Our team will contact you by phone or
-              email to arrange the donation. No payment has been taken.
+              {selected ? ` to ${selected.title}` : ""}. Our team will contact you by phone or email
+              to arrange the donation. No payment has been taken.
             </p>
             <p className="mt-4 text-xs uppercase tracking-wide text-muted-foreground">
               Your reference
@@ -140,7 +140,7 @@ function DonatePage() {
             </div>
             <div className="mt-6 grid gap-2 sm:grid-cols-2">
               <Button variant="outline" onClick={() => setReceipt(null)}>
-Send another request
+                Send another request
               </Button>
               <Button asChild>
                 {user ? (

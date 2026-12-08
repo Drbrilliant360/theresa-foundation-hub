@@ -28,12 +28,14 @@ export const Route = createFileRoute("/_authenticated/admin/content")({
       { title: "Site Content — Admin — Theresa Foundation" },
       { name: "description", content: "Manage testimonials and frequently asked questions." },
       { property: "og:title", content: "Site Content — Admin — Theresa Foundation" },
-      { property: "og:description", content: "Manage testimonials and frequently asked questions." },
+      {
+        property: "og:description",
+        content: "Manage testimonials and frequently asked questions.",
+      },
     ],
   }),
   component: AdminContent,
 });
-
 
 function AdminContent() {
   const { data: testimonials } = useAdminTestimonials();
@@ -116,7 +118,10 @@ function AdminContent() {
 
   return (
     <>
-      <AdminPageTitle title="Site content" description="Testimonials and frequently asked questions." />
+      <AdminPageTitle
+        title="Site content"
+        description="Testimonials and frequently asked questions."
+      />
 
       <Tabs defaultValue="testimonials">
         <TabsList>
@@ -130,16 +135,29 @@ function AdminContent() {
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
                 <Label htmlFor="t-name">Name</Label>
-                <Input id="t-name" value={story.name} onChange={(e) => setStory({ ...story, name: e.target.value })} />
+                <Input
+                  id="t-name"
+                  value={story.name}
+                  onChange={(e) => setStory({ ...story, name: e.target.value })}
+                />
               </div>
               <div>
                 <Label htmlFor="t-role">Role</Label>
-                <Input id="t-role" value={story.role} onChange={(e) => setStory({ ...story, role: e.target.value })} />
+                <Input
+                  id="t-role"
+                  value={story.role}
+                  onChange={(e) => setStory({ ...story, role: e.target.value })}
+                />
               </div>
             </div>
             <div className="mt-4">
               <Label htmlFor="t-story">Story</Label>
-              <Textarea id="t-story" rows={3} value={story.story} onChange={(e) => setStory({ ...story, story: e.target.value })} />
+              <Textarea
+                id="t-story"
+                rows={3}
+                value={story.story}
+                onChange={(e) => setStory({ ...story, story: e.target.value })}
+              />
             </div>
             <Button className="mt-4" onClick={() => void addTestimonial()}>
               <Plus className="mr-2 size-4" /> Add testimonial
@@ -158,7 +176,11 @@ function AdminContent() {
                   </Badge>
                 </div>
                 <div className="flex gap-2">
-                  <Button size="sm" variant="outline" onClick={() => void togglePublished(t.id, !t.published)}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void togglePublished(t.id, !t.published)}
+                  >
                     {t.published ? "Hide" : "Publish"}
                   </Button>
                   <Button size="icon" variant="ghost" onClick={() => void removeTestimonial(t.id)}>
@@ -176,11 +198,20 @@ function AdminContent() {
             <h2 className="font-display font-semibold">Add FAQ</h2>
             <div className="mt-4">
               <Label htmlFor="f-q">Question</Label>
-              <Input id="f-q" value={faq.question} onChange={(e) => setFaq({ ...faq, question: e.target.value })} />
+              <Input
+                id="f-q"
+                value={faq.question}
+                onChange={(e) => setFaq({ ...faq, question: e.target.value })}
+              />
             </div>
             <div className="mt-4">
               <Label htmlFor="f-a">Answer</Label>
-              <Textarea id="f-a" rows={3} value={faq.answer} onChange={(e) => setFaq({ ...faq, answer: e.target.value })} />
+              <Textarea
+                id="f-a"
+                rows={3}
+                value={faq.answer}
+                onChange={(e) => setFaq({ ...faq, answer: e.target.value })}
+              />
             </div>
             <Button className="mt-4" onClick={() => void addFaq()}>
               <Plus className="mr-2 size-4" /> Add FAQ

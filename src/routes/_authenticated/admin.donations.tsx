@@ -25,12 +25,14 @@ export const Route = createFileRoute("/_authenticated/admin/donations")({
       { title: "Donations — Admin — Theresa Foundation" },
       { name: "description", content: "Track and update donations for the Theresa Foundation." },
       { property: "og:title", content: "Donations — Admin — Theresa Foundation" },
-      { property: "og:description", content: "Track and update donations for the Theresa Foundation." },
+      {
+        property: "og:description",
+        content: "Track and update donations for the Theresa Foundation.",
+      },
     ],
   }),
   component: AdminDonations,
 });
-
 
 const STATUSES = ["pending", "completed", "failed", "refunded"] as const;
 
@@ -54,7 +56,9 @@ function AdminDonations() {
     });
   }, [donations, q, status]);
 
-  const total = rows.filter((d) => d.status === "completed").reduce((s, d) => s + Number(d.amount), 0);
+  const total = rows
+    .filter((d) => d.status === "completed")
+    .reduce((s, d) => s + Number(d.amount), 0);
 
   const setDonationStatus = async (id: string, value: string) => {
     try {
@@ -68,7 +72,6 @@ function AdminDonations() {
     toast.success("Donation updated");
     void invalidate("donations");
   };
-
 
   return (
     <>
@@ -85,10 +88,16 @@ function AdminDonations() {
           onChange={(e) => setQ(e.target.value)}
         />
         <Select value={status} onValueChange={setStatus}>
-          <SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-full sm:w-40">
+            <SelectValue />
+          </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All statuses</SelectItem>
-            {STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+            {STATUSES.map((s) => (
+              <SelectItem key={s} value={s}>
+                {s}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
@@ -109,35 +118,71 @@ function AdminDonations() {
           <tbody>
             {rows.map((d) => (
               <tr key={d.id} className="border-b border-border last:border-0">
-                <td className="p-3 font-mono text-xs" data-label="Reference"><div>{d.reference}</div></td>
-                <td className="p-3" data-label="Donor"><div>
-                  <p className="font-medium">{d.donor_name}</p>
-                  <a className="text-xs text-muted-foreground hover:text-primary hover:underline" href={`mailto:${d.donor_email}`}>{d.donor_email}</a>
-                  {d.anonymous && <p className="text-xs text-muted-foreground">Wants to stay anonymous publicly</p>}
-                </div></td>
-                <td className="p-3" data-label="Phone"><div>
-                  {d.donor_phone ? (
-                    <a className="hover:text-primary hover:underline" href={`tel:${d.donor_phone.replace(/[^\d+]/g, "")}`}>{d.donor_phone}</a>
-                  ) : (
-                    <span className="text-muted-foreground">—</span>
-                  )}
-                </div></td>
-                <td className="p-3 text-muted-foreground" data-label="Campaign"><div>{d.campaigns?.title ?? "General fund"}</div></td>
-                <td className="p-3 font-semibold" data-label="Amount"><div>{formatTZS(d.amount)}</div></td>
-                <td className="p-3 text-muted-foreground" data-label="Date"><div>{formatDate(d.created_at)}</div></td>
-                <td className="p-3" data-label="Status"><div>
-                  <Select value={d.status} onValueChange={(v) => void setDonationStatus(d.id, v)}>
-                    <SelectTrigger className="h-8 w-32"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div></td>
+                <td className="p-3 font-mono text-xs" data-label="Reference">
+                  <div>{d.reference}</div>
+                </td>
+                <td className="p-3" data-label="Donor">
+                  <div>
+                    <p className="font-medium">{d.donor_name}</p>
+                    <a
+                      className="text-xs text-muted-foreground hover:text-primary hover:underline"
+                      href={`mailto:${d.donor_email}`}
+                    >
+                      {d.donor_email}
+                    </a>
+                    {d.anonymous && (
+                      <p className="text-xs text-muted-foreground">
+                        Wants to stay anonymous publicly
+                      </p>
+                    )}
+                  </div>
+                </td>
+                <td className="p-3" data-label="Phone">
+                  <div>
+                    {d.donor_phone ? (
+                      <a
+                        className="hover:text-primary hover:underline"
+                        href={`tel:${d.donor_phone.replace(/[^\d+]/g, "")}`}
+                      >
+                        {d.donor_phone}
+                      </a>
+                    ) : (
+                      <span className="text-muted-foreground">—</span>
+                    )}
+                  </div>
+                </td>
+                <td className="p-3 text-muted-foreground" data-label="Campaign">
+                  <div>{d.campaigns?.title ?? "General fund"}</div>
+                </td>
+                <td className="p-3 font-semibold" data-label="Amount">
+                  <div>{formatTZS(d.amount)}</div>
+                </td>
+                <td className="p-3 text-muted-foreground" data-label="Date">
+                  <div>{formatDate(d.created_at)}</div>
+                </td>
+                <td className="p-3" data-label="Status">
+                  <div>
+                    <Select value={d.status} onValueChange={(v) => void setDonationStatus(d.id, v)}>
+                      <SelectTrigger className="h-8 w-32">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {STATUSES.map((s) => (
+                          <SelectItem key={s} value={s}>
+                            {s}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </td>
               </tr>
             ))}
             {!rows.length && (
               <tr>
-                <td colSpan={7} className="p-6 text-center text-muted-foreground">No donations found.</td>
+                <td colSpan={7} className="p-6 text-center text-muted-foreground">
+                  No donations found.
+                </td>
               </tr>
             )}
           </tbody>

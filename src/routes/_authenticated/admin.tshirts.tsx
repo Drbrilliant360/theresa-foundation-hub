@@ -40,7 +40,6 @@ export const Route = createFileRoute("/_authenticated/admin/tshirts")({
   component: AdminTshirts,
 });
 
-
 type Draft = {
   id?: string;
   name: string;
@@ -129,7 +128,12 @@ function AdminTshirts() {
       <div className="grid gap-6 lg:grid-cols-2">
         {(templates ?? []).map((t) => (
           <Card key={t.id} className="overflow-hidden">
-            <img src={imageFor(t.image_key)} alt={t.name} className="h-44 w-full object-contain" loading="lazy" />
+            <img
+              src={imageFor(t.image_key)}
+              alt={t.name}
+              className="h-44 w-full object-contain"
+              loading="lazy"
+            />
             <div className="p-5">
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
                 <div>
@@ -138,7 +142,9 @@ function AdminTshirts() {
                     Unlocks from {formatTZS(t.min_donation_amount)}
                   </p>
                 </div>
-                <Badge variant={t.active ? "default" : "secondary"}>{t.active ? "Active" : "Hidden"}</Badge>
+                <Badge variant={t.active ? "default" : "secondary"}>
+                  {t.active ? "Active" : "Hidden"}
+                </Badge>
               </div>
               <p className="mt-2 break-words text-sm text-muted-foreground">{t.description}</p>
 
@@ -152,9 +158,7 @@ function AdminTshirts() {
                         className="h-8"
                         type="number"
                         defaultValue={row?.quantity_available ?? 0}
-                        onBlur={(e) =>
-                          void setStock(t.id, size, Number(e.target.value || 0))
-                        }
+                        onBlur={(e) => void setStock(t.id, size, Number(e.target.value || 0))}
                       />
                     </div>
                   );
@@ -177,7 +181,11 @@ function AdminTshirts() {
                 >
                   Edit design
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => void toggleActive(t.id, !t.active)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void toggleActive(t.id, !t.active)}
+                >
                   {t.active ? "Hide design" : "Publish design"}
                 </Button>
               </div>
@@ -198,15 +206,29 @@ function AdminTshirts() {
             <div className="space-y-4">
               <div>
                 <Label htmlFor="name">Name</Label>
-                <Input id="name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+                <Input
+                  id="name"
+                  value={draft.name}
+                  onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                />
               </div>
               <div>
                 <Label htmlFor="desc">Description</Label>
-                <Textarea id="desc" rows={3} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
+                <Textarea
+                  id="desc"
+                  rows={3}
+                  value={draft.description}
+                  onChange={(e) => setDraft({ ...draft, description: e.target.value })}
+                />
               </div>
               <div>
                 <Label htmlFor="min">Minimum donation (TZS)</Label>
-                <Input id="min" type="number" value={draft.min_donation_amount} onChange={(e) => setDraft({ ...draft, min_donation_amount: e.target.value })} />
+                <Input
+                  id="min"
+                  type="number"
+                  value={draft.min_donation_amount}
+                  onChange={(e) => setDraft({ ...draft, min_donation_amount: e.target.value })}
+                />
               </div>
               <div>
                 <Label>Photo</Label>
@@ -220,8 +242,14 @@ function AdminTshirts() {
                         draft.image_key === opt.key ? "border-primary" : "border-transparent"
                       }`}
                     >
-                      <img src={imageFor(opt.key)} alt={opt.label} className="h-20 w-full object-cover" />
-                      <span className="block p-1 text-[11px] text-muted-foreground">{opt.label}</span>
+                      <img
+                        src={imageFor(opt.key)}
+                        alt={opt.label}
+                        className="h-20 w-full object-cover"
+                      />
+                      <span className="block p-1 text-[11px] text-muted-foreground">
+                        {opt.label}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -229,7 +257,9 @@ function AdminTshirts() {
             </div>
           )}
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setDraft(null)}>Cancel</Button>
+            <Button variant="ghost" onClick={() => setDraft(null)}>
+              Cancel
+            </Button>
             <Button disabled={saving} onClick={() => void saveTemplate()}>
               {saving ? "Saving…" : draft?.id ? "Save" : "Create"}
             </Button>

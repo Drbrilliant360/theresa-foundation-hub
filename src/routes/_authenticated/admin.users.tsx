@@ -25,7 +25,6 @@ export const Route = createFileRoute("/_authenticated/admin/users")({
   component: AdminUsers,
 });
 
-
 function AdminUsers() {
   const { data: profiles } = useAdminProfiles();
   const invalidate = useInvalidateAdmin();
@@ -75,43 +74,61 @@ function AdminUsers() {
               const isSelf = p.id === user?.id;
               return (
                 <tr key={p.id} className="border-b border-border last:border-0">
-                  <td className="p-3 font-medium" data-label="Name"><div>{p.full_name || "—"}</div></td>
-                  <td className="p-3 text-muted-foreground" data-label="Email"><div>{p.email}</div></td>
-                  <td className="p-3 text-muted-foreground" data-label="Phone"><div>{p.phone || "—"}</div></td>
-                  <td className="p-3 text-muted-foreground" data-label="Joined"><div>{formatDate(p.created_at)}</div></td>
-                  <td className="p-3" data-label="Roles"><div>
-                    {p.roles.length ? (
-                      p.roles.map((r) => (
-                        <Badge key={r} variant={r === "admin" ? "default" : "secondary"} className="mr-1">
-                          {r}
-                        </Badge>
-                      ))
-                    ) : (
-                      <Badge variant="secondary">donor</Badge>
-                    )}
-                  </div></td>
-                  <td className="p-3 text-right" data-label="Actions"><div>
-                    {isAdmin ? (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        disabled={isSelf}
-                        onClick={() => void revoke(p.id)}
-                      >
-                        <ShieldOff className="mr-2 size-4" /> Revoke admin
-                      </Button>
-                    ) : (
-                      <Button size="sm" variant="outline" onClick={() => void grant(p.id)}>
-                        <ShieldCheck className="mr-2 size-4" /> Make admin
-                      </Button>
-                    )}
-                  </div></td>
+                  <td className="p-3 font-medium" data-label="Name">
+                    <div>{p.full_name || "—"}</div>
+                  </td>
+                  <td className="p-3 text-muted-foreground" data-label="Email">
+                    <div>{p.email}</div>
+                  </td>
+                  <td className="p-3 text-muted-foreground" data-label="Phone">
+                    <div>{p.phone || "—"}</div>
+                  </td>
+                  <td className="p-3 text-muted-foreground" data-label="Joined">
+                    <div>{formatDate(p.created_at)}</div>
+                  </td>
+                  <td className="p-3" data-label="Roles">
+                    <div>
+                      {p.roles.length ? (
+                        p.roles.map((r) => (
+                          <Badge
+                            key={r}
+                            variant={r === "admin" ? "default" : "secondary"}
+                            className="mr-1"
+                          >
+                            {r}
+                          </Badge>
+                        ))
+                      ) : (
+                        <Badge variant="secondary">donor</Badge>
+                      )}
+                    </div>
+                  </td>
+                  <td className="p-3 text-right" data-label="Actions">
+                    <div>
+                      {isAdmin ? (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          disabled={isSelf}
+                          onClick={() => void revoke(p.id)}
+                        >
+                          <ShieldOff className="mr-2 size-4" /> Revoke admin
+                        </Button>
+                      ) : (
+                        <Button size="sm" variant="outline" onClick={() => void grant(p.id)}>
+                          <ShieldCheck className="mr-2 size-4" /> Make admin
+                        </Button>
+                      )}
+                    </div>
+                  </td>
                 </tr>
               );
             })}
             {!(profiles ?? []).length && (
               <tr>
-                <td colSpan={6} className="p-6 text-center text-muted-foreground">No users yet.</td>
+                <td colSpan={6} className="p-6 text-center text-muted-foreground">
+                  No users yet.
+                </td>
               </tr>
             )}
           </tbody>

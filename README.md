@@ -59,185 +59,185 @@ src/
 
 ├── components/
 
-│   │
+│ │
 
-│   ├── layout/
+│ ├── layout/
 
-│   │   ├── Navbar
+│ │ ├── Navbar
 
-│   │   ├── Footer
+│ │ ├── Footer
 
-│   │   ├── MobileMenu
+│ │ ├── MobileMenu
 
-│   │   └── PageContainer
+│ │ └── PageContainer
 
-│   │
+│ │
 
-│   ├── home/
+│ ├── home/
 
-│   │   ├── HeroSection
+│ │ ├── HeroSection
 
-│   │   ├── ImpactStats
+│ │ ├── ImpactStats
 
-│   │   ├── AboutPreview
+│ │ ├── AboutPreview
 
-│   │   ├── CampaignGrid
+│ │ ├── CampaignGrid
 
-│   │   ├── ImpactSection
+│ │ ├── ImpactSection
 
-│   │   ├── TestimonialSection
+│ │ ├── TestimonialSection
 
-│   │   ├── FAQSection
+│ │ ├── FAQSection
 
-│   │   └── DonationCTA
+│ │ └── DonationCTA
 
-│   │
+│ │
 
-│   ├── donation/
+│ ├── donation/
 
-│   │   ├── DonationForm
+│ │ ├── DonationForm
 
-│   │   ├── DonorInformation
+│ │ ├── DonorInformation
 
-│   │   ├── DonationAmount
+│ │ ├── DonationAmount
 
-│   │   ├── CampaignSelector
+│ │ ├── CampaignSelector
 
-│   │   ├── TshirtSelector
+│ │ ├── TshirtSelector
 
-│   │   ├── SizeSelector
+│ │ ├── SizeSelector
 
-│   │   ├── DonationSummary
+│ │ ├── DonationSummary
 
-│   │   ├── PaymentSelector
+│ │ ├── PaymentSelector
 
-│   │   ├── PaymentStatus
+│ │ ├── PaymentStatus
 
-│   │   └── DonationSuccess
+│ │ └── DonationSuccess
 
-│   │
+│ │
 
-│   ├── tshirts/
+│ ├── tshirts/
 
-│   │   ├── TshirtGrid
+│ │ ├── TshirtGrid
 
-│   │   ├── TshirtCard
+│ │ ├── TshirtCard
 
-│   │   ├── TshirtPreview
+│ │ ├── TshirtPreview
 
-│   │   └── SizeSelector
+│ │ └── SizeSelector
 
-│   │
+│ │
 
-│   ├── dashboard/
+│ ├── dashboard/
 
-│   │   ├── Sidebar
+│ │ ├── Sidebar
 
-│   │   ├── DashboardHeader
+│ │ ├── DashboardHeader
 
-│   │   ├── StatsCards
+│ │ ├── StatsCards
 
-│   │   ├── DonationTable
+│ │ ├── DonationTable
 
-│   │   ├── DonationDetails
+│ │ ├── DonationDetails
 
-│   │   ├── Receipt
+│ │ ├── Receipt
 
-│   │   ├── TshirtOrders
+│ │ ├── TshirtOrders
 
-│   │   └── Profile
+│ │ └── Profile
 
-│   │
+│ │
 
-│   └── admin/
+│ └── admin/
 
-│       ├── AdminSidebar
+│ ├── AdminSidebar
 
-│       ├── AdminHeader
+│ ├── AdminHeader
 
-│       ├── DashboardOverview
+│ ├── DashboardOverview
 
-│       ├── DonationManagement
+│ ├── DonationManagement
 
-│       ├── DonorManagement
+│ ├── DonorManagement
 
-│       ├── CampaignManagement
+│ ├── CampaignManagement
 
-│       ├── TshirtManagement
+│ ├── TshirtManagement
 
-│       ├── InventoryManagement
+│ ├── InventoryManagement
 
-│       ├── PaymentManagement
+│ ├── PaymentManagement
 
-│       ├── Reports
+│ ├── Reports
 
-│       └── Settings
+│ └── Settings
 
 │
 
 ├── pages/
 
-│   ├── Home
+│ ├── Home
 
-│   ├── About
+│ ├── About
 
-│   ├── Campaigns
+│ ├── Campaigns
 
-│   ├── CampaignDetails
+│ ├── CampaignDetails
 
-│   ├── Donate
+│ ├── Donate
 
-│   ├── Tshirts
+│ ├── Tshirts
 
-│   ├── Login
+│ ├── Login
 
-│   ├── Register
+│ ├── Register
 
-│   ├── UserDashboard
+│ ├── UserDashboard
 
-│   └── AdminDashboard
+│ └── AdminDashboard
 
 │
 
 ├── services/
 
-│   ├── authService
+│ ├── authService
 
-│   ├── donationService
+│ ├── donationService
 
-│   ├── campaignService
+│ ├── campaignService
 
-│   ├── paymentService
+│ ├── paymentService
 
-│   ├── tshirtService
+│ ├── tshirtService
 
-│   └── notificationService
+│ └── notificationService
 
 │
 
 ├── hooks/
 
-│   ├── useAuth
+│ ├── useAuth
 
-│   ├── useDonations
+│ ├── useDonations
 
-│   ├── useCampaigns
+│ ├── useCampaigns
 
-│   └── useTshirts
+│ └── useTshirts
 
 │
 
 ├── types/
 
-│   ├── user.ts
+│ ├── user.ts
 
-│   ├── donation.ts
+│ ├── donation.ts
 
-│   ├── campaign.ts
+│ ├── campaign.ts
 
-│   ├── tshirt.ts
+│ ├── tshirt.ts
 
-│   └── payment.ts
+│ └── payment.ts
 
 │
 

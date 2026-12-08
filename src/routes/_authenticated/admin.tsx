@@ -24,8 +24,8 @@ function AdminLayout() {
         <Card className="max-w-md p-8 text-center">
           <h1 className="font-display text-xl font-semibold">Admin access required</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Your account does not have administrator permissions. Ask an existing administrator
-            to grant you access from Admin → Users.
+            Your account does not have administrator permissions. Ask an existing administrator to
+            grant you access from Admin → Users.
           </p>
         </Card>
       </div>

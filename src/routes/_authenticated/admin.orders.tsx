@@ -29,7 +29,6 @@ export const Route = createFileRoute("/_authenticated/admin/orders")({
   component: AdminOrders,
 });
 
-
 function AdminOrders() {
   const { data: orders } = useAdminOrders();
   const invalidate = useInvalidateAdmin();
@@ -46,7 +45,6 @@ function AdminOrders() {
     toast.success("Order status updated");
     void invalidate("orders");
   };
-
 
   return (
     <>
@@ -67,31 +65,58 @@ function AdminOrders() {
           <tbody>
             {(orders ?? []).map((o) => (
               <tr key={o.id} className="border-b border-border last:border-0">
-                <td className="p-3" data-label="Donor"><div>
-                  <p className="font-medium">{o.donations?.donor_name ?? "—"}</p>
-                  <p className="text-xs text-muted-foreground">{o.donations?.reference}</p>
-                  {o.donations?.donor_phone && <p className="text-xs text-muted-foreground">{o.donations.donor_phone}</p>}
-                  {o.delivery_address && <p className="text-xs text-muted-foreground">{o.delivery_address}{o.delivery_city ? `, ${o.delivery_city}` : ""}</p>}
-                </div></td>
-                <td className="p-3 text-muted-foreground" data-label="Design"><div>{o.tshirt_templates?.name ?? "—"}</div></td>
-                <td className="p-3" data-label="Size"><div><Badge variant="outline">{o.size}</Badge></div></td>
-                <td className="p-3" data-label="Qty"><div>{o.quantity}</div></td>
-                <td className="p-3 text-muted-foreground" data-label="Ordered"><div>{formatDate(o.created_at)}</div></td>
-                <td className="p-3" data-label="Status"><div>
-                  <Select value={o.status} onValueChange={(v) => void setStatus(o.id, v)}>
-                    <SelectTrigger className="h-8 w-44"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {ORDER_STEPS.map((s) => (
-                        <SelectItem key={s} value={s}>{ORDER_STEP_LABELS[s] ?? s}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div></td>
+                <td className="p-3" data-label="Donor">
+                  <div>
+                    <p className="font-medium">{o.donations?.donor_name ?? "—"}</p>
+                    <p className="text-xs text-muted-foreground">{o.donations?.reference}</p>
+                    {o.donations?.donor_phone && (
+                      <p className="text-xs text-muted-foreground">{o.donations.donor_phone}</p>
+                    )}
+                    {o.delivery_address && (
+                      <p className="text-xs text-muted-foreground">
+                        {o.delivery_address}
+                        {o.delivery_city ? `, ${o.delivery_city}` : ""}
+                      </p>
+                    )}
+                  </div>
+                </td>
+                <td className="p-3 text-muted-foreground" data-label="Design">
+                  <div>{o.tshirt_templates?.name ?? "—"}</div>
+                </td>
+                <td className="p-3" data-label="Size">
+                  <div>
+                    <Badge variant="outline">{o.size}</Badge>
+                  </div>
+                </td>
+                <td className="p-3" data-label="Qty">
+                  <div>{o.quantity}</div>
+                </td>
+                <td className="p-3 text-muted-foreground" data-label="Ordered">
+                  <div>{formatDate(o.created_at)}</div>
+                </td>
+                <td className="p-3" data-label="Status">
+                  <div>
+                    <Select value={o.status} onValueChange={(v) => void setStatus(o.id, v)}>
+                      <SelectTrigger className="h-8 w-44">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {ORDER_STEPS.map((s) => (
+                          <SelectItem key={s} value={s}>
+                            {ORDER_STEP_LABELS[s] ?? s}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </td>
               </tr>
             ))}
             {!(orders ?? []).length && (
               <tr>
-                <td colSpan={6} className="p-6 text-center text-muted-foreground">No orders yet.</td>
+                <td colSpan={6} className="p-6 text-center text-muted-foreground">
+                  No orders yet.
+                </td>
               </tr>
             )}
           </tbody>
