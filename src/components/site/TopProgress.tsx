@@ -32,11 +32,11 @@ export function TopProgress() {
       role="progressbar"
       aria-label="Loading"
       aria-valuenow={Math.round(progress)}
-      className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-1"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-0.5"
       style={{ opacity: visible ? 1 : 0, transition: "opacity 300ms" }}
     >
       <div
-        className="h-full bg-accent shadow-[0_0_8px_var(--color-accent)]"
+        className="h-full bg-primary"
         style={{ width: `${progress}%`, transition: "width 200ms ease-out" }}
       />
     </div>
