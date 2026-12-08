@@ -36,7 +36,10 @@ const facts = [
   { label: "Registered name", value: "Karungi Foundation (KARFOU)" },
   { label: "Status", value: "Non-governmental, non-profit organisation registered in Tanzania" },
   { label: "Head office", value: "Igabiro–Bunyagongo, Nshamba, Muleba District, Kagera Region" },
-  { label: "Area of operation", value: "Muleba District, expanding to other districts and regions" },
+  {
+    label: "Area of operation",
+    value: "Muleba District, expanding to other districts and regions",
+  },
 ];
 
 const focusAreas = [
@@ -68,12 +71,28 @@ function About() {
         />
         <div className="space-y-6">
           {[
-            { icon: Target, title: "Our mission", text: "To capacitate the Tanzanian community to fight poverty and ignorance through health, water and education support and local economic activities, in a sustainable way." },
-            { icon: Eye, title: "Our vision", text: "An empowered community of Tanzania in which people effectively manage their own lives." },
-            { icon: ShieldCheck, title: "Our goal", text: "That all youth, women, children and people with disabilities are empowered to engage in income-generating activities and contribute to their own prosperity." },
-            { icon: HeartHandshake, title: "Our core values", text: "Professional, empathetic understanding of human values, gender equality, transparency and sustainable, community-led development." },
+            {
+              icon: Target,
+              title: "Our mission",
+              text: "To capacitate the Tanzanian community to fight poverty and ignorance through health, water and education support and local economic activities, in a sustainable way.",
+            },
+            {
+              icon: Eye,
+              title: "Our vision",
+              text: "An empowered community of Tanzania in which people effectively manage their own lives.",
+            },
+            {
+              icon: ShieldCheck,
+              title: "Our goal",
+              text: "That all youth, women, children and people with disabilities are empowered to engage in income-generating activities and contribute to their own prosperity.",
+            },
+            {
+              icon: HeartHandshake,
+              title: "Our core values",
+              text: "Professional, empathetic understanding of human values, gender equality, transparency and sustainable, community-led development.",
+            },
           ].map((v) => (
-            <Card key={v.title} className="flex-row items-start gap-4 p-5">
+            <Card key={v.title} className="flex flex-col flex-row items-start gap-4 p-5">
               <v.icon className="mt-1 size-5 shrink-0 text-secondary" />
               <div>
                 <h3 className="font-semibold">{v.title}</h3>
@@ -89,7 +108,7 @@ function About() {
           <h2 className="text-2xl font-bold sm:text-3xl">Our journey</h2>
           <div className="mt-10 grid gap-6 md:grid-cols-4">
             {milestones.map((m) => (
-              <Card key={m.year} className="gap-2 p-6">
+              <Card key={m.year} className="flex flex-col gap-2 p-6">
                 <span className="font-display text-2xl font-bold text-primary">{m.year}</span>
                 <p className="text-sm text-muted-foreground">{m.text}</p>
               </Card>

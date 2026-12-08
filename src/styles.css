@@ -235,3 +235,32 @@
     max-width: 100%;
   }
 }
+
+/* Scroll reveal (see components/site/Reveal.tsx). */
+.reveal {
+  transition:
+    opacity 600ms ease-out,
+    transform 600ms ease-out;
+}
+
+.reveal-pending {
+  opacity: 0;
+  transform: translateY(1.25rem);
+}
+
+/* Sits above the phone's home indicator and any sticky action bar. */
+.back-to-top {
+  bottom: calc(1rem + env(safe-area-inset-bottom) + var(--sticky-bar-height, 0px));
+}
+
+@media (width < 64rem) {
+  body:has(.sticky-donate-bar) .back-to-top {
+    --sticky-bar-height: 4.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    transition: none;
+  }
+}

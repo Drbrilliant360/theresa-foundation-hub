@@ -1,13 +1,14 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { HandCoins, Megaphone, Shirt } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Check, HandCoins, LogOut, Megaphone, Shirt } from "lucide-react";
 import { SiteLayout, PageHeader } from "@/components/site/SiteLayout";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/hooks/useAuth";
+import { signOut, useAuth } from "@/hooks/useAuth";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useMyDonations, useMyOrders, useProfile } from "@/hooks/useData";
 import { useIsAdmin } from "@/hooks/useAdmin";
-import { formatDate, formatTZS } from "@/lib/format";
+import { formatDate, formatTZS, ORDER_STEPS, ORDER_STEP_LABELS } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -26,11 +27,15 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 function DashboardPage() {
   const { user } = useAuth();
   const { data: profile } = useProfile(user?.id);
-  const { data: donations } = useMyDonations(user?.id);
+  const { data: donations, isLoading: donationsLoading } = useMyDonations(user?.id);
   const { data: orders } = useMyOrders(user?.id);
   const { isAdmin } = useIsAdmin();
+  const navigate = useNavigate();
 
-  const total = (donations ?? []).reduce((s, d) => s + Number(d.amount), 0);
+  // Only money that actually arrived counts towards the donor's total.
+  const total = (donations ?? [])
+    .filter((d) => d.status === "completed")
+    .reduce((s, d) => s + Number(d.amount), 0);
   const campaigns = new Set((donations ?? []).map((d) => d.campaign_id).filter(Boolean)).size;
   const shirts = (orders ?? []).reduce((s, o) => s + o.quantity, 0);
 
@@ -42,6 +47,29 @@ function DashboardPage() {
         description="Your donations, receipts and supporter t-shirts in one place."
       />
       <section className="container-page space-y-8 py-10">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="min-w-0 break-all text-sm text-muted-foreground">
+            Signed in as {user?.email}
+          </p>
+          <div className="flex gap-2">
+            <Button
+              asChild
+              className="bg-secondary text-secondary-foreground hover:bg-secondary/90"
+            >
+              <Link to="/donate">Donate again</Link>
+            </Button>
+            <Button
+              variant="outline"
+              onClick={async () => {
+                await signOut();
+                void navigate({ to: "/" });
+              }}
+            >
+              <LogOut /> Sign out
+            </Button>
+          </div>
+        </div>
+
         {isAdmin && (
           <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
             <div>
@@ -65,7 +93,7 @@ function DashboardPage() {
         <Card className="p-6">
           <h2 className="text-lg font-semibold">Recent donations</h2>
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[34rem] text-sm">
               <thead className="text-left text-xs uppercase text-muted-foreground">
                 <tr>
                   <th className="py-2">Reference</th>
@@ -79,18 +107,45 @@ function DashboardPage() {
                 {(donations ?? []).map((d) => (
                   <tr key={d.id} className="border-t border-border">
                     <td className="py-3 font-mono text-xs">{d.reference}</td>
-                    <td>{d.campaigns?.title ?? "General fund"}</td>
+                    <td>
+                      {d.campaigns ? (
+                        <Link
+                          to="/campaigns/$slug"
+                          params={{ slug: d.campaigns.slug }}
+                          className="hover:text-primary hover:underline"
+                        >
+                          {d.campaigns.title}
+                        </Link>
+                      ) : (
+                        "General fund"
+                      )}
+                    </td>
                     <td>{formatTZS(d.amount)}</td>
                     <td>{formatDate(d.created_at)}</td>
                     <td>
-                      <Badge variant="secondary">{d.status}</Badge>
+                      <Badge
+                        variant={d.status === "completed" ? "secondary" : "outline"}
+                        className="capitalize"
+                      >
+                        {d.status}
+                      </Badge>
                     </td>
                   </tr>
                 ))}
-                {!donations?.length && (
+                {donationsLoading && (
                   <tr>
-                    <td colSpan={5} className="py-6 text-center text-muted-foreground">
-                      No donations yet.
+                    <td colSpan={5} className="py-4">
+                      <Skeleton className="h-8 w-full" />
+                    </td>
+                  </tr>
+                )}
+                {!donationsLoading && !donations?.length && (
+                  <tr>
+                    <td colSpan={5} className="py-8 text-center text-muted-foreground">
+                      <p>No donations yet.</p>
+                      <Button asChild variant="link">
+                        <Link to="/campaigns">Find a campaign to support</Link>
+                      </Button>
                     </td>
                   </tr>
                 )}
@@ -108,13 +163,16 @@ function DashboardPage() {
                 <p className="text-muted-foreground">
                   Size {o.size} · Qty {o.quantity}
                 </p>
-                <Badge className="mt-2" variant="outline">
-                  {o.status}
-                </Badge>
+                <OrderTracker status={o.status} />
               </div>
             ))}
             {!orders?.length && (
-              <p className="text-sm text-muted-foreground">No t-shirt orders yet.</p>
+              <p className="text-sm text-muted-foreground">
+                No t-shirt orders yet.{" "}
+                <Link to="/tshirts" className="text-primary hover:underline">
+                  Browse the designs
+                </Link>
+              </p>
             )}
           </div>
         </Card>
@@ -142,5 +200,39 @@ function StatCard({
         <p className="text-xl font-bold">{value}</p>
       </div>
     </Card>
+  );
+}
+
+function OrderTracker({ status }: { status: string }) {
+  const current = Math.max(0, ORDER_STEPS.indexOf(status as (typeof ORDER_STEPS)[number]));
+  return (
+    <div className="mt-3">
+      <ol
+        className="flex items-center"
+        aria-label={`Order status: ${ORDER_STEP_LABELS[status] ?? status}`}
+      >
+        {ORDER_STEPS.map((step, i) => (
+          <li
+            key={step}
+            className="flex flex-1 items-center last:flex-none"
+            title={ORDER_STEP_LABELS[step]}
+          >
+            <span
+              className={`grid size-5 shrink-0 place-items-center rounded-full text-[10px] ${
+                i <= current
+                  ? "bg-secondary text-secondary-foreground"
+                  : "bg-muted text-muted-foreground"
+              }`}
+            >
+              {i < current ? <Check className="size-3" /> : i + 1}
+            </span>
+            {i < ORDER_STEPS.length - 1 && (
+              <span className={`h-0.5 flex-1 ${i < current ? "bg-secondary" : "bg-muted"}`} />
+            )}
+          </li>
+        ))}
+      </ol>
+      <p className="mt-2 text-xs font-medium">{ORDER_STEP_LABELS[status] ?? status}</p>
+    </div>
   );
 }

@@ -12,32 +12,65 @@ export function Footer() {
         <div>
           <div className="flex items-center gap-2">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-foreground p-1">
-              <img src={logoAsset} alt="Mama Thereza Karungi Foundation logo" className="size-full object-contain" />
+              <img
+                src={logoAsset}
+                alt="Mama Thereza Karungi Foundation logo"
+                className="size-full object-contain"
+              />
             </span>
-            <span className="font-display text-lg font-semibold">Mama Thereza Karungi Foundation</span>
+            <span className="font-display text-lg font-semibold">
+              Mama Thereza Karungi Foundation
+            </span>
           </div>
           <p className="mt-4 text-sm opacity-80">
-            Empowering communities across Tanzania through education, healthcare and
-            sustainable development since 2012.
+            Empowering communities across Tanzania through education, healthcare and sustainable
+            development since 2012.
           </p>
         </div>
 
         <div>
           <h4 className="text-sm font-semibold uppercase tracking-wide opacity-90">Explore</h4>
-          <ul className="mt-4 space-y-2 text-sm opacity-80">
-            <li><Link to="/about">About us</Link></li>
-            <li><Link to="/campaigns">Campaigns</Link></li>
-            <li><Link to="/impact">Our impact</Link></li>
-            <li><Link to="/tshirts">T-Shirts</Link></li>
+          <ul className="mt-4 space-y-2 text-sm opacity-80 [&_a]:underline-offset-4 [&_a:hover]:underline">
+            <li>
+              <Link to="/about">About us</Link>
+            </li>
+            <li>
+              <Link to="/campaigns">Campaigns</Link>
+            </li>
+            <li>
+              <Link to="/impact">Our impact</Link>
+            </li>
+            <li>
+              <Link to="/tshirts">T-Shirts</Link>
+            </li>
+            <li>
+              <Link to="/donate">Donate</Link>
+            </li>
+            <li>
+              <Link to="/contact">Contact us</Link>
+            </li>
           </ul>
         </div>
 
         <div>
           <h4 className="text-sm font-semibold uppercase tracking-wide opacity-90">Contact</h4>
           <ul className="mt-4 space-y-3 text-sm opacity-80">
-            <li className="flex gap-2"><MapPin className="size-4 shrink-0" /> Igabiro–Bunyagongo, Nshamba, Muleba District, Kagera, Tanzania</li>
-            <li className="flex gap-2"><Phone className="size-4 shrink-0" /> +255 759 815 234</li>
-            <li className="flex gap-2"><Mail className="size-4 shrink-0" /> hello@theresafoundation.org</li>
+            <li className="flex gap-2">
+              <MapPin className="size-4 shrink-0" /> Igabiro–Bunyagongo, Nshamba, Muleba District,
+              Kagera, Tanzania
+            </li>
+            <li className="flex gap-2">
+              <Phone className="size-4 shrink-0" />{" "}
+              <a href="tel:+255759815234" className="hover:underline">
+                +255 759 815 234
+              </a>
+            </li>
+            <li className="flex gap-2">
+              <Mail className="size-4 shrink-0" />{" "}
+              <a href="mailto:hello@theresafoundation.org" className="break-all hover:underline">
+                hello@theresafoundation.org
+              </a>
+            </li>
           </ul>
         </div>
 
@@ -55,8 +88,9 @@ export function Footer() {
             <Input
               type="email"
               required
+              aria-label="Email address"
               placeholder="you@email.com"
-              className="border-primary-foreground/25 bg-primary-foreground/10 placeholder:text-primary-foreground/50"
+              className="min-w-0 border-primary-foreground/25 bg-primary-foreground/10 placeholder:text-primary-foreground/50"
             />
             <Button type="submit" className="bg-accent text-accent-foreground hover:bg-accent/90">
               Join

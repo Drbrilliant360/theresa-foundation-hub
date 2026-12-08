@@ -64,18 +64,22 @@ function Contact() {
       />
 
       <section className="container-page grid gap-8 py-10 sm:gap-10 sm:py-14 lg:grid-cols-3">
-        <Card className="gap-4 p-6 lg:col-span-1">
+        <Card className="flex flex-col gap-4 p-6 lg:col-span-1">
           <div className="flex gap-3 text-sm">
             <MapPin className="size-4 shrink-0 text-secondary" />
             <span>Msasani Peninsula, Dar es Salaam, Tanzania</span>
           </div>
           <div className="flex gap-3 text-sm">
             <Phone className="size-4 shrink-0 text-secondary" />
-            <span>+255 759 815 234</span>
+            <a href="tel:+255759815234" className="hover:underline">
+              +255 759 815 234
+            </a>
           </div>
           <div className="flex gap-3 text-sm">
             <Mail className="size-4 shrink-0 text-secondary" />
-            <span>hello@theresafoundation.org</span>
+            <a href="mailto:hello@theresafoundation.org" className="break-all hover:underline">
+              hello@theresafoundation.org
+            </a>
           </div>
         </Card>
 

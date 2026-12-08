@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/sonner";
 import { TopProgress } from "@/components/site/TopProgress";
+import { themeInitScript } from "@/components/site/ThemeToggle";
 import {
   Outlet,
   Link,
@@ -79,9 +80,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { name: "color-scheme", content: "light dark" },
       { title: "Theresa Foundation" },
-      { name: "description", content: "Support community-led education, healthcare and clean water projects in Tanzania." },
+      {
+        name: "description",
+        content:
+          "Support community-led education, healthcare and clean water projects in Tanzania.",
+      },
       { property: "og:title", content: "Theresa Foundation" },
       { property: "og:description", content: "Support community-led projects across Tanzania." },
       { property: "og:type", content: "website" },
@@ -103,8 +109,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <HeadContent />
       </head>
       <body>

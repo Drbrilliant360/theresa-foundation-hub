@@ -5,11 +5,13 @@ import {
   HeartHandshake,
   GraduationCap,
   Stethoscope,
-  Users,
+  Quote,
   Sparkles,
 } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { CampaignCard } from "@/components/site/CampaignCard";
+import { Reveal } from "@/components/site/Reveal";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -46,23 +48,39 @@ export const Route = createFileRoute("/")({
 });
 
 function Counter({ value, prefix = "" }: { value: number; prefix?: string }) {
-  const [display, setDisplay] = useState(0);
+  // Start at the real value so the number is right without JS or animation.
+  const [display, setDisplay] = useState(value);
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    let frame = 0;
-    const total = 45;
-    const tick = () => {
-      frame += 1;
-      setDisplay(Math.round((value * frame) / total));
-      if (frame < total) requestAnimationFrame(tick);
+    const el = ref.current;
+    setDisplay(value);
+    if (!el || !value || typeof IntersectionObserver === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let raf = 0;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      observer.disconnect();
+      const start = performance.now();
+      const duration = 1200;
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        setDisplay(Math.round(value * eased));
+        if (t < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    });
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(raf);
     };
-    const id = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(id);
   }, [value]);
 
   return (
-    <span ref={ref}>
+    <span ref={ref} className="tabular-nums">
       {prefix}
       {formatCompact(display)}
     </span>
@@ -77,7 +95,7 @@ const allocation = [
 ];
 
 function Index() {
-  const { data: campaigns } = useCampaigns();
+  const { data: campaigns, isLoading: campaignsLoading } = useCampaigns();
   const { data: stats } = useImpactStats();
   const { data: testimonials } = useTestimonials();
   const { data: faqs } = useFaqs();
@@ -96,8 +114,8 @@ function Index() {
               Together We Can Change Lives
             </h1>
             <p className="mt-4 max-w-lg text-base opacity-85">
-              Every donation funds education, healthcare and clean water for families who
-              need it most — and every shilling is tracked, transparently.
+              Every donation funds education, healthcare and clean water for families who need it
+              most — and every shilling is tracked, transparently.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button
@@ -113,7 +131,7 @@ function Index() {
                 asChild
                 size="lg"
                 variant="outline"
-                className="border-primary-foreground/30 bg-transparent hover:bg-primary-foreground/10"
+                className="border-primary-foreground/30 bg-transparent hover:bg-primary-foreground/10 hover:text-primary-foreground"
               >
                 <Link to="/campaigns">Explore campaigns</Link>
               </Button>
@@ -149,7 +167,10 @@ function Index() {
             { label: "Campaigns", value: stats?.campaigns ?? 0 },
             { label: "Beneficiaries", value: stats?.beneficiaries ?? 0 },
           ].map((s) => (
-            <Card key={s.label} className="min-w-0 items-center gap-1 p-4 text-center last:col-span-2 sm:p-6 lg:last:col-span-1">
+            <Card
+              key={s.label}
+              className="flex flex-col min-w-0 items-center gap-1 p-4 text-center last:col-span-2 sm:p-6 lg:last:col-span-1"
+            >
               <span className="font-display break-words text-2xl font-bold text-primary sm:text-3xl">
                 <Counter value={s.value} />
               </span>
@@ -176,8 +197,8 @@ function Index() {
             </span>
             <h2 className="mt-2 text-2xl font-bold sm:text-3xl">Local roots, lasting change</h2>
             <p className="mt-4 text-muted-foreground">
-              The Theresa Foundation partners with schools, clinics and village committees
-              across Tanzania to deliver programmes designed by the people they serve.
+              The Theresa Foundation partners with schools, clinics and village committees across
+              Tanzania to deliver programmes designed by the people they serve.
             </p>
             <div className="mt-8 grid gap-4 sm:grid-cols-3">
               {[
@@ -185,7 +206,7 @@ function Index() {
                 { icon: Stethoscope, title: "Vision", text: "Healthy, thriving villages" },
                 { icon: HeartHandshake, title: "Values", text: "Dignity, trust, transparency" },
               ].map((v) => (
-                <Card key={v.title} className="gap-2 p-5">
+                <Card key={v.title} className="flex flex-col gap-2 p-5">
                   <v.icon className="size-5 text-secondary" />
                   <span className="font-semibold">{v.title}</span>
                   <span className="text-sm text-muted-foreground">{v.text}</span>
@@ -211,9 +232,15 @@ function Index() {
             </Button>
           </div>
           <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {featured.map((c) => (
-              <CampaignCard key={c.slug} campaign={c} />
-            ))}
+            {campaignsLoading
+              ? Array.from({ length: 3 }).map((_, i) => (
+                  <Skeleton key={i} className="h-96 rounded-xl" />
+                ))
+              : featured.map((c, i) => (
+                  <Reveal key={c.slug} delay={(i % 3) * 80}>
+                    <CampaignCard campaign={c} />
+                  </Reveal>
+                ))}
           </div>
         </div>
       </section>
@@ -228,8 +255,8 @@ function Index() {
             </p>
           </div>
           <div className="space-y-5">
-            {allocation.map((a) => (
-              <div key={a.label}>
+            {allocation.map((a, i) => (
+              <Reveal key={a.label} delay={i * 80}>
                 <div className="flex justify-between text-sm font-medium">
                   <span>{a.label}</span>
                   <span className="text-muted-foreground">{a.pct}%</span>
@@ -240,7 +267,7 @@ function Index() {
                     style={{ width: `${a.pct}%` }}
                   />
                 </div>
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -251,15 +278,25 @@ function Index() {
         <div className="container-page">
           <h2 className="text-2xl font-bold sm:text-3xl">Voices from our community</h2>
           <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {(testimonials ?? []).slice(0, 3).map((t) => (
-              <Card key={t.id} className="gap-4 p-6">
-                <Users className="size-5 text-accent" />
-                <p className="text-sm text-muted-foreground">“{t.story}”</p>
-                <div>
-                  <div className="font-semibold">{t.name}</div>
-                  <div className="text-xs text-muted-foreground">{t.role}</div>
-                </div>
-              </Card>
+            {(testimonials ?? []).slice(0, 3).map((t, i) => (
+              <Reveal key={t.id} delay={i * 80}>
+                <Card className="flex flex-col h-full gap-4 p-6">
+                  <Quote className="size-6 text-accent" />
+                  <p className="flex-1 text-sm text-muted-foreground">“{t.story}”</p>
+                  <div className="flex items-center gap-3">
+                    <span
+                      aria-hidden
+                      className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft font-display text-sm font-semibold text-primary"
+                    >
+                      {t.name.trim().charAt(0).toUpperCase()}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="font-semibold">{t.name}</div>
+                      <div className="text-xs text-muted-foreground">{t.role}</div>
+                    </div>
+                  </div>
+                </Card>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -294,8 +331,8 @@ function Index() {
           <div className="relative">
             <h2 className="text-2xl font-bold sm:text-3xl">Your gift changes a life today</h2>
             <p className="mx-auto mt-3 max-w-xl opacity-85">
-              Give once or monthly — and receive a limited-edition Theresa Foundation t-shirt
-              with qualifying donations.
+              Give once or monthly — and receive a limited-edition Theresa Foundation t-shirt with
+              qualifying donations.
             </p>
             <Button
               asChild

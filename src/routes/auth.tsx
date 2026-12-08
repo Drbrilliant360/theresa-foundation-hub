@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { Eye, EyeOff } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,7 @@ function AuthPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     if (user) navigate({ to: "/dashboard" });
@@ -92,7 +94,17 @@ function AuthPage() {
             Track your donations, receipts and t-shirt orders.
           </p>
 
-          <Tabs defaultValue={mode ?? "login"} className="mt-6">
+          <Tabs
+            value={mode ?? "login"}
+            onValueChange={(v) =>
+              void navigate({
+                to: "/auth",
+                search: { mode: v === "register" ? "register" : "login" },
+                replace: true,
+              })
+            }
+            className="mt-6"
+          >
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="login">Login</TabsTrigger>
               <TabsTrigger value="register">Register</TabsTrigger>
@@ -102,11 +114,16 @@ function AuthPage() {
               <form className="space-y-4 pt-4" onSubmit={login}>
                 <div className="space-y-2">
                   <Label htmlFor="login-email">Email</Label>
-                  <Input id="login-email" name="email" type="email" required />
+                  <Input id="login-email" name="email" type="email" autoComplete="email" required />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="login-password">Password</Label>
-                  <Input id="login-password" name="password" type="password" required />
+                  <PasswordInput
+                    id="login-password"
+                    autoComplete="current-password"
+                    show={showPassword}
+                    onToggle={() => setShowPassword((v) => !v)}
+                  />
                 </div>
                 <Button type="submit" className="w-full" disabled={busy}>
                   {busy ? "Signing in…" : "Sign in"}
@@ -118,15 +135,22 @@ function AuthPage() {
               <form className="space-y-4 pt-4" onSubmit={register}>
                 <div className="space-y-2">
                   <Label htmlFor="reg-name">Full name</Label>
-                  <Input id="reg-name" name="full_name" required />
+                  <Input id="reg-name" name="full_name" autoComplete="name" required />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="reg-email">Email</Label>
-                  <Input id="reg-email" name="email" type="email" required />
+                  <Input id="reg-email" name="email" type="email" autoComplete="email" required />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="reg-password">Password</Label>
-                  <Input id="reg-password" name="password" type="password" minLength={6} required />
+                  <PasswordInput
+                    id="reg-password"
+                    autoComplete="new-password"
+                    minLength={6}
+                    show={showPassword}
+                    onToggle={() => setShowPassword((v) => !v)}
+                  />
+                  <p className="text-xs text-muted-foreground">At least 6 characters.</p>
                 </div>
                 <Button type="submit" className="w-full" disabled={busy}>
                   {busy ? "Creating account…" : "Create account"}
@@ -137,5 +161,42 @@ function AuthPage() {
         </Card>
       </section>
     </SiteLayout>
+  );
+}
+
+function PasswordInput({
+  id,
+  autoComplete,
+  minLength,
+  show,
+  onToggle,
+}: {
+  id: string;
+  autoComplete: string;
+  minLength?: number;
+  show: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <div className="relative">
+      <Input
+        id={id}
+        name="password"
+        type={show ? "text" : "password"}
+        autoComplete={autoComplete}
+        minLength={minLength}
+        className="pr-10"
+        required
+      />
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label={show ? "Hide password" : "Show password"}
+        aria-pressed={show}
+        className="absolute inset-y-0 right-0 grid w-10 place-items-center rounded-r-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+      >
+        {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+      </button>
+    </div>
   );
 }

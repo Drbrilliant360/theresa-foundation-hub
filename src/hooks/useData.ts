@@ -106,14 +106,16 @@ export function useImpactStats() {
   });
 }
 
-export function useMyDonations(userId?: string, email?: string) {
+export function useMyDonations(userId?: string) {
   return useQuery({
-    queryKey: ["my-donations", userId, email],
+    queryKey: ["my-donations", userId],
     enabled: !!userId,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("donations")
         .select("*, campaigns(title, slug)")
+        // Admins can read every row, so always scope to the signed-in donor.
+        .eq("user_id", userId!)
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data;
@@ -129,6 +131,7 @@ export function useMyOrders(userId?: string) {
       const { data, error } = await supabase
         .from("tshirt_orders")
         .select("*, tshirt_templates(name, image_key)")
+        .eq("user_id", userId!)
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data;

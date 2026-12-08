@@ -25,6 +25,39 @@ export function progressPercent(raised: number | string, goal: number | string):
   return Math.min(100, Math.round((Number(raised ?? 0) / g) * 100));
 }
 
+/** "3 days left", "1 day left", "Ends today" or "Ended" for a campaign end date. */
+export function daysLeftLabel(endDate: string | null | undefined): string | null {
+  if (!endDate) return null;
+  const diff = new Date(endDate).getTime() - Date.now();
+  if (diff < -86_400_000) return "Ended";
+  const days = Math.max(0, Math.ceil(diff / 86_400_000));
+  if (days === 0) return "Ends today";
+  return `${days} ${days === 1 ? "day" : "days"} left`;
+}
+
+/**
+ * Client-generated donation reference. Guests cannot read rows back after
+ * inserting them, so the reference is created here instead of by the database.
+ */
+export function makeReference(prefix = "TF"): string {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  const code = Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+  return `${prefix}-${code.slice(0, 4)}-${code.slice(4)}`;
+}
+
+/** Rough, illustrative examples of what a gift can fund. */
+export function impactFor(amount: number): string | null {
+  if (!Number.isFinite(amount) || amount < 1000) return null;
+  if (amount >= 500_000) return "can help fund a classroom repair or a village water point";
+  if (amount >= 100_000) return "can cover a term of school fees for a secondary student";
+  if (amount >= 50_000) return "can fund a mobile clinic visit for a family";
+  if (amount >= 25_000) return "can supply a child with books and a uniform";
+  if (amount >= 10_000) return "can provide school supplies for a child";
+  return "helps keep our community programmes running";
+}
+
 export function daysRemaining(endDate: string | null | undefined): number | null {
   if (!endDate) return null;
   const diff = new Date(endDate).getTime() - Date.now();

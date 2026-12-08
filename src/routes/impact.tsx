@@ -47,17 +47,19 @@ function Impact() {
       />
 
       <section className="container-page grid grid-cols-1 gap-4 py-10 sm:grid-cols-2 sm:gap-6 sm:py-14 lg:grid-cols-4">
-        <Card className="gap-1 p-6">
+        <Card className="flex flex-col gap-1 p-6">
           <span className="font-display break-words text-xl font-bold text-primary sm:text-2xl">
             {formatTZS(stats?.raised ?? 0)}
           </span>
           <span className="text-xs uppercase tracking-wide text-muted-foreground">Raised</span>
         </Card>
-        <Card className="gap-1 p-6">
-          <span className="font-display break-words text-xl font-bold text-primary sm:text-2xl">{stats?.donors ?? 0}</span>
+        <Card className="flex flex-col gap-1 p-6">
+          <span className="font-display break-words text-xl font-bold text-primary sm:text-2xl">
+            {stats?.donors ?? 0}
+          </span>
           <span className="text-xs uppercase tracking-wide text-muted-foreground">Donors</span>
         </Card>
-        <Card className="gap-1 p-6">
+        <Card className="flex flex-col gap-1 p-6">
           <span className="font-display break-words text-xl font-bold text-primary sm:text-2xl">
             {stats?.beneficiaries ?? 0}
           </span>
@@ -65,7 +67,7 @@ function Impact() {
             Beneficiaries
           </span>
         </Card>
-        <Card className="gap-1 p-6">
+        <Card className="flex flex-col gap-1 p-6">
           <span className="font-display break-words text-xl font-bold text-primary sm:text-2xl">
             {stats?.volunteers ?? 0}
           </span>
@@ -78,7 +80,7 @@ function Impact() {
           <h2 className="text-2xl font-bold sm:text-3xl">Programme outcomes</h2>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
             {outcomes.map((o) => (
-              <Card key={o.title} className="min-w-0 gap-1 p-6">
+              <Card key={o.title} className="flex flex-col min-w-0 gap-1 p-6">
                 <span className="font-display text-3xl font-bold text-secondary">{o.value}</span>
                 <span className="break-words font-semibold">{o.title}</span>
                 <span className="break-words text-sm text-muted-foreground">{o.text}</span>
@@ -92,7 +94,7 @@ function Impact() {
         <h2 className="text-2xl font-bold sm:text-3xl">Stories from the field</h2>
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {(testimonials ?? []).map((t) => (
-            <Card key={t.id} className="gap-3 p-6">
+            <Card key={t.id} className="flex flex-col gap-3 p-6">
               <p className="text-sm text-muted-foreground">“{t.story}”</p>
               <div>
                 <div className="font-semibold">{t.name}</div>
