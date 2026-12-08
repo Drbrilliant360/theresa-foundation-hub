@@ -69,7 +69,8 @@ export type Donation = {
   amount: number;
   frequency: DonationFrequency;
   campaign_id: string | null;
-  payment_method: string;
+  /** Unused since the site stopped taking payments; kept for older rows. */
+  payment_method: string | null;
   status: DonationStatus;
   anonymous: boolean;
   created_at: string;
@@ -82,6 +83,8 @@ export type TshirtOrder = {
   template_id: string;
   size: TshirtSizeValue;
   quantity: number;
+  delivery_city: string | null;
+  delivery_address: string | null;
   status: OrderStatus;
   created_at: string;
   updated_at: string;
@@ -137,7 +140,12 @@ export type OrderWithTemplate = TshirtOrder & {
   tshirt_templates: { name: string; image_key: string } | null;
 };
 export type AdminOrder = OrderWithTemplate & {
-  donations: { reference: string; donor_name: string; donor_email: string } | null;
+  donations: {
+    reference: string;
+    donor_name: string;
+    donor_email: string;
+    donor_phone: string | null;
+  } | null;
 };
 export type TemplateWithInventory = TshirtTemplate & { tshirt_inventory: TshirtInventory[] };
 export type ProfileWithRoles = Profile & { roles: AppRole[] };

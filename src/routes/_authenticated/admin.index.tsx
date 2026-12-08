@@ -40,7 +40,7 @@ function AdminOverview() {
     { label: "Total raised", value: formatTZS(raised), icon: HandCoins, hint: `${completed.length} completed gifts` },
     { label: "Active campaigns", value: String((campaigns ?? []).filter((c) => c.status === "active").length), icon: Megaphone, hint: `${(campaigns ?? []).length} total` },
     { label: "T-shirt orders", value: String((orders ?? []).length), icon: Package, hint: `${(orders ?? []).filter((o) => o.status !== "delivered").length} in progress` },
-    { label: "Registered donors", value: String((profiles ?? []).length), icon: Users, hint: `${pending} pending payments` },
+    { label: "Registered donors", value: String((profiles ?? []).length), icon: Users, hint: `${pending} requests to follow up` },
   ];
 
   return (

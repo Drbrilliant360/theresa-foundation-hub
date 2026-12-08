@@ -57,7 +57,7 @@ export const adminListOrders = createServerFn({ method: "GET" }).handler(
       select o.*,
         json_build_object('name', t.name, 'image_key', t.image_key) as tshirt_templates,
         json_build_object('reference', d.reference, 'donor_name', d.donor_name,
-                          'donor_email', d.donor_email) as donations
+                          'donor_email', d.donor_email, 'donor_phone', d.donor_phone) as donations
       from tshirt_orders o
       join tshirt_templates t on t.id = o.template_id
       join donations d on d.id = o.donation_id

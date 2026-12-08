@@ -15,7 +15,7 @@ import {
 import { adminSetDonationStatus } from "@/lib/api/admin.functions";
 import { errorMessage } from "@/lib/errors";
 import { useAdminDonations, useInvalidateAdmin } from "@/hooks/useAdmin";
-import { formatDate, formatTZS, paymentLabel } from "@/lib/format";
+import { formatDate, formatTZS } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/admin/donations")({
   head: () => ({
@@ -48,6 +48,7 @@ function AdminDonations() {
         !term ||
         d.donor_name.toLowerCase().includes(term) ||
         d.donor_email.toLowerCase().includes(term) ||
+        (d.donor_phone ?? "").toLowerCase().includes(term) ||
         d.reference.toLowerCase().includes(term);
       return matchesStatus && matchesTerm;
     });
@@ -73,13 +74,13 @@ function AdminDonations() {
     <>
       <AdminPageTitle
         title="Donations"
-        description={`${rows.length} records · ${formatTZS(total)} completed`}
+        description={`${rows.length} requests · ${formatTZS(total)} completed. New requests arrive as pending: contact the donor, then mark the donation completed.`}
       />
 
       <div className="mb-4 grid gap-3 sm:flex">
         <Input
           className="w-full sm:max-w-xs"
-          placeholder="Search name, email or reference"
+          placeholder="Search name, email, phone or reference"
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
@@ -98,9 +99,9 @@ function AdminDonations() {
             <tr>
               <th className="p-3 font-medium">Reference</th>
               <th className="p-3 font-medium">Donor</th>
+              <th className="p-3 font-medium">Phone</th>
               <th className="p-3 font-medium">Campaign</th>
               <th className="p-3 font-medium">Amount</th>
-              <th className="p-3 font-medium">Method</th>
               <th className="p-3 font-medium">Date</th>
               <th className="p-3 font-medium">Status</th>
             </tr>
@@ -110,12 +111,19 @@ function AdminDonations() {
               <tr key={d.id} className="border-b border-border last:border-0">
                 <td className="p-3 font-mono text-xs" data-label="Reference"><div>{d.reference}</div></td>
                 <td className="p-3" data-label="Donor"><div>
-                  <p className="font-medium">{d.anonymous ? "Anonymous" : d.donor_name}</p>
-                  <p className="text-xs text-muted-foreground">{d.donor_email}</p>
+                  <p className="font-medium">{d.donor_name}</p>
+                  <a className="text-xs text-muted-foreground hover:text-primary hover:underline" href={`mailto:${d.donor_email}`}>{d.donor_email}</a>
+                  {d.anonymous && <p className="text-xs text-muted-foreground">Wants to stay anonymous publicly</p>}
+                </div></td>
+                <td className="p-3" data-label="Phone"><div>
+                  {d.donor_phone ? (
+                    <a className="hover:text-primary hover:underline" href={`tel:${d.donor_phone.replace(/[^\d+]/g, "")}`}>{d.donor_phone}</a>
+                  ) : (
+                    <span className="text-muted-foreground">—</span>
+                  )}
                 </div></td>
                 <td className="p-3 text-muted-foreground" data-label="Campaign"><div>{d.campaigns?.title ?? "General fund"}</div></td>
                 <td className="p-3 font-semibold" data-label="Amount"><div>{formatTZS(d.amount)}</div></td>
-                <td className="p-3 text-muted-foreground" data-label="Method"><div>{paymentLabel(d.payment_method)}</div></td>
                 <td className="p-3 text-muted-foreground" data-label="Date"><div>{formatDate(d.created_at)}</div></td>
                 <td className="p-3" data-label="Status"><div>
                   <Select value={d.status} onValueChange={(v) => void setDonationStatus(d.id, v)}>

@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { PaymentMethodPicker } from "@/components/site/PaymentMethodPicker";
 import { ShareButtons } from "@/components/site/ShareButtons";
 import { createDonation } from "@/lib/api/public.functions";
 import { errorMessage } from "@/lib/errors";
@@ -39,7 +38,7 @@ export const Route = createFileRoute("/donate")({
       {
         name: "description",
         content:
-          "Make a secure donation to Theresa Foundation with M-Pesa, Airtel Money, Tigo Pesa or card and receive an instant receipt.",
+          "Tell Theresa Foundation how much you would like to give and how to reach you. Our team will contact you to arrange your donation.",
       },
       { property: "og:title", content: "Donate — Theresa Foundation" },
       {
@@ -61,7 +60,6 @@ function DonatePage() {
   const [campaignSlug, setCampaignSlug] = useState<string>(search.campaign ?? "");
   const [frequency, setFrequency] = useState<"one_time" | "monthly">("one_time");
   const [anonymous, setAnonymous] = useState(false);
-  const [method, setMethod] = useState<string>("mpesa");
   const [processing, setProcessing] = useState(false);
   const [receipt, setReceipt] = useState<{ reference: string; amount: number } | null>(null);
 
@@ -84,26 +82,24 @@ function DonatePage() {
     const reference = makeReference();
     setProcessing(true);
     try {
-      await new Promise((r) => setTimeout(r, 1500));
       // The server attaches the signed-in donor (if any) from the session.
       await createDonation({
         data: {
           reference,
           donor_name: String(fd.get("donor_name") ?? "").trim(),
           donor_email: String(fd.get("donor_email") ?? "").trim(),
-          donor_phone: String(fd.get("donor_phone") ?? "").trim() || null,
+          donor_phone: String(fd.get("donor_phone") ?? "").trim(),
           amount: Math.round(amount),
           frequency,
           anonymous,
           campaign_id: selected?.id ?? null,
-          payment_method: method,
         },
       });
       setReceipt({ reference, amount: Math.round(amount) });
       window.scrollTo({ top: 0 });
-      toast.success("Thank you for your donation!");
+      toast.success("Thank you — we've received your request.");
     } catch (error) {
-      toast.error("We couldn't record your donation", { description: errorMessage(error) });
+      toast.error("We couldn't send your request", { description: errorMessage(error) });
     } finally {
       setProcessing(false);
     }
@@ -115,11 +111,12 @@ function DonatePage() {
         <section className="container-page flex justify-center py-12 sm:py-20">
           <Card className="w-full max-w-lg p-6 text-center sm:p-10">
             <CheckCircle2 className="mx-auto size-14 text-secondary" />
-            <h1 className="mt-4 text-2xl font-bold">Donation successful</h1>
+            <h1 className="mt-4 text-2xl font-bold">Thank you — request received</h1>
             <p className="mt-2 text-muted-foreground">
-              Your {frequency === "monthly" ? "monthly " : ""}donation of{" "}
-              {formatTZS(receipt.amount)}
-              {selected ? ` to ${selected.title}` : ""} has been received.
+              We've noted your wish to give {formatTZS(receipt.amount)}
+              {frequency === "monthly" ? " every month" : ""}
+              {selected ? ` to ${selected.title}` : ""}. Our team will contact you by phone or
+              email to arrange the donation. No payment has been taken.
             </p>
             <p className="mt-4 text-xs uppercase tracking-wide text-muted-foreground">
               Your reference
@@ -134,8 +131,8 @@ function DonatePage() {
                   title="Mama Thereza Karungi Foundation"
                   text={
                     selected
-                      ? `I just supported "${selected.title}". Join me:`
-                      : "I just donated to community projects in Tanzania. Join me:"
+                      ? `I'm supporting "${selected.title}". Join me:`
+                      : "I'm supporting community projects in Tanzania. Join me:"
                   }
                   path={selected ? `/campaigns/${selected.slug}` : "/donate"}
                 />
@@ -143,7 +140,7 @@ function DonatePage() {
             </div>
             <div className="mt-6 grid gap-2 sm:grid-cols-2">
               <Button variant="outline" onClick={() => setReceipt(null)}>
-                Make another donation
+Send another request
               </Button>
               <Button asChild>
                 {user ? (
@@ -164,7 +161,7 @@ function DonatePage() {
       <PageHeader
         eyebrow="Give today"
         title="Make a donation"
-        description="Every contribution funds education, healthcare and community programs in Tanzania."
+        description="Tell us how much you'd like to give and how to reach you. Our team will contact you to arrange the donation — no payment is taken on this site."
         background={makeChangeImage}
       />
       <section className="container-page py-10 sm:py-12">
@@ -273,7 +270,7 @@ function DonatePage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="donor_phone">Phone (optional)</Label>
+                <Label htmlFor="donor_phone">Phone</Label>
                 <Input
                   id="donor_phone"
                   name="donor_phone"
@@ -281,6 +278,7 @@ function DonatePage() {
                   autoComplete="tel"
                   placeholder="+255…"
                   defaultValue={profile?.phone ?? ""}
+                  required
                 />
               </div>
               <div className="space-y-2">
@@ -315,10 +313,11 @@ function DonatePage() {
               </span>
             </label>
 
-            <div className="space-y-2">
-              <Label>Payment method</Label>
-              <PaymentMethodPicker value={method} onChange={setMethod} />
-            </div>
+            <p className="rounded-lg bg-surface p-4 text-sm text-muted-foreground">
+              <span className="font-medium text-foreground">What happens next:</span> we send your
+              details to our team, and someone contacts you to arrange the donation. Nothing is
+              charged here.
+            </p>
 
             <Button
               type="submit"
@@ -328,12 +327,12 @@ function DonatePage() {
             >
               {processing ? (
                 <>
-                  <Loader2 className="animate-spin" /> Processing payment…
+                  <Loader2 className="animate-spin" /> Sending your request…
                 </>
               ) : amountValid ? (
-                `Donate ${formatTZS(amount)}${frequency === "monthly" ? " / month" : ""}`
+                `Pledge ${formatTZS(amount)}${frequency === "monthly" ? " / month" : ""}`
               ) : (
-                "Donate"
+                "Send my request"
               )}
             </Button>
           </form>

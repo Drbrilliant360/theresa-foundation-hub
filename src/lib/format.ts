@@ -35,10 +35,7 @@ export function daysLeftLabel(endDate: string | null | undefined): string | null
   return `${days} ${days === 1 ? "day" : "days"} left`;
 }
 
-/**
- * Client-generated donation reference. Guests cannot read rows back after
- * inserting them, so the reference is created here instead of by the database.
- */
+/** Reference shown to the donor straight away and stored with their request. */
 export function makeReference(prefix = "TF"): string {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const bytes = new Uint8Array(8);
@@ -62,18 +59,6 @@ export function daysRemaining(endDate: string | null | undefined): number | null
   if (!endDate) return null;
   const diff = new Date(endDate).getTime() - Date.now();
   return Math.max(0, Math.ceil(diff / 86_400_000));
-}
-
-export const PAYMENT_METHODS = [
-  { id: "mpesa", label: "M-Pesa", hint: "Vodacom mobile money" },
-  { id: "airtel", label: "Airtel Money", hint: "Airtel mobile money" },
-  { id: "tigo", label: "Tigo Pesa", hint: "Mixx by Yas" },
-  { id: "visa", label: "Visa", hint: "Debit or credit card" },
-  { id: "mastercard", label: "Mastercard", hint: "Debit or credit card" },
-] as const;
-
-export function paymentLabel(id: string): string {
-  return PAYMENT_METHODS.find((m) => m.id === id)?.label ?? id;
 }
 
 export const TSHIRT_SIZES = ["XS", "S", "M", "L", "XL", "XXL"] as const;

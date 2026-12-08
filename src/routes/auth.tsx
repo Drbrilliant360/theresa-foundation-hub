@@ -26,12 +26,12 @@ export const Route = createFileRoute("/auth")({
       {
         name: "description",
         content:
-          "Sign in to your Theresa Foundation donor account to track donations, receipts and supporter t-shirt orders.",
+          "Sign in to your Theresa Foundation donor account to track your donations and supporter t-shirt orders.",
       },
       { property: "og:title", content: "Login or Register — Theresa Foundation" },
       {
         property: "og:description",
-        content: "Access your donor dashboard, receipts and t-shirt orders.",
+        content: "Access your donor dashboard and t-shirt orders.",
       },
     ],
   }),
@@ -97,7 +97,7 @@ function AuthPage() {
         <Card className="w-full max-w-md p-5 sm:p-8">
           <h1 className="text-2xl font-bold">Donor account</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Track your donations, receipts and t-shirt orders.
+            Track your donations and t-shirt orders.
           </p>
 
           <Tabs

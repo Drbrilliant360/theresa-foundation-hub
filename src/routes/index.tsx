@@ -35,7 +35,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Support education, healthcare and clean water projects across Tanzania. Donate securely and track your impact with the Theresa Foundation.",
+          "Support education, healthcare and clean water projects across Tanzania. Pledge your support and track your impact with the Theresa Foundation.",
       },
       { property: "og:title", content: "Theresa Foundation — Together We Can Change Lives" },
       {

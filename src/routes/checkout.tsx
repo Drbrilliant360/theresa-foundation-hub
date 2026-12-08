@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { CheckCircle2, Loader2, ShieldCheck, Truck } from "lucide-react";
+import { CheckCircle2, Loader2, PhoneCall, Truck } from "lucide-react";
 import { SiteLayout, PageHeader } from "@/components/site/SiteLayout";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PaymentMethodPicker } from "@/components/site/PaymentMethodPicker";
 import { createTshirtOrder } from "@/lib/api/public.functions";
 import { errorMessage } from "@/lib/errors";
 import { useAuth } from "@/hooks/useAuth";
@@ -26,13 +25,13 @@ export const Route = createFileRoute("/checkout")({
   }),
   head: () => ({
     meta: [
-      { title: "Checkout — Supporter T-Shirts — Theresa Foundation" },
+      { title: "Request a Supporter T-Shirt — Theresa Foundation" },
       {
         name: "description",
         content:
-          "Demo checkout for Theresa Foundation supporter t-shirts: pick your size, add delivery details and confirm your donation.",
+          "Request a Theresa Foundation supporter t-shirt: pick your design and size, add delivery details, and our team will contact you to arrange your donation.",
       },
-      { property: "og:title", content: "Checkout — Supporter T-Shirts" },
+      { property: "og:title", content: "Request a Supporter T-Shirt" },
       {
         property: "og:description",
         content: "Reserve your supporter t-shirt with a qualifying donation.",
@@ -54,7 +53,6 @@ function CheckoutPage() {
   const { data: templates, isLoading } = useTemplates();
   const [selectedId, setSelectedId] = useState<string | null>(design ?? null);
   const [chosenSize, setChosenSize] = useState<TshirtSize>("M");
-  const [method, setMethod] = useState<string>("mpesa");
   const [processing, setProcessing] = useState(false);
   const [reference, setReference] = useState<string | null>(null);
 
@@ -87,17 +85,17 @@ function CheckoutPage() {
     const ref = makeReference("TF-TS");
     setProcessing(true);
     try {
-      await new Promise((r) => setTimeout(r, 1500));
       // One call records the donation and the order together, or neither.
       await createTshirtOrder({
         data: {
           reference: ref,
           donor_name: String(fd.get("name") ?? "").trim(),
           donor_email: String(fd.get("email") ?? "").trim(),
-          donor_phone: String(fd.get("phone") ?? "").trim() || null,
-          payment_method: method,
+          donor_phone: String(fd.get("phone") ?? "").trim(),
           template_id: selected.id,
           size,
+          city: String(fd.get("city") ?? "").trim(),
+          address: String(fd.get("address") ?? "").trim(),
         },
       });
       void queryClient.invalidateQueries({ queryKey: ["my-orders"] });
@@ -105,7 +103,7 @@ function CheckoutPage() {
       setReference(ref);
       window.scrollTo({ top: 0 });
     } catch (error) {
-      toast.error("We couldn't place your order", { description: errorMessage(error) });
+      toast.error("We couldn't send your request", { description: errorMessage(error) });
     } finally {
       setProcessing(false);
     }
@@ -117,17 +115,17 @@ function CheckoutPage() {
         <section className="container-page flex justify-center py-12 sm:py-20">
           <Card className="w-full max-w-lg p-6 text-center sm:p-10">
             <CheckCircle2 className="mx-auto size-14 text-secondary" />
-            <h1 className="mt-4 text-2xl font-bold">Order confirmed</h1>
+            <h1 className="mt-4 text-2xl font-bold">Request received</h1>
             <p className="mt-2 text-muted-foreground">
-              Your {selected?.name} in size {size} is reserved. We'll contact you when it is ready
-              for pickup or delivery.
+              Your {selected?.name} in size {size} is reserved. Our team will contact you to arrange
+              your donation and delivery. No payment has been taken.
             </p>
             <p className="mt-4 select-all rounded-lg bg-surface px-4 py-3 font-mono text-sm">
               {reference}
             </p>
             {!user && (
               <p className="mt-3 text-xs text-muted-foreground">
-                Keep this reference — you ordered as a guest, so it is how we find your order.
+                Keep this reference — you sent this as a guest, so it is how we find your request.
               </p>
             )}
             <div className="mt-6 grid gap-2 sm:grid-cols-2">
@@ -144,9 +142,6 @@ function CheckoutPage() {
                 )}
               </Button>
             </div>
-            <p className="mt-4 text-xs text-muted-foreground">
-              This is a demo checkout — no real payment was taken.
-            </p>
           </Card>
         </section>
       </SiteLayout>
@@ -156,9 +151,9 @@ function CheckoutPage() {
   return (
     <SiteLayout>
       <PageHeader
-        eyebrow="Checkout"
+        eyebrow="Supporter t-shirts"
         title="Reserve your supporter t-shirt"
-        description="Choose a design and size, then confirm your donation. This is a demo checkout — no real payment is processed."
+        description="Choose a design and size and tell us where to deliver it. Our team will contact you to arrange your donation — no payment is taken on this site."
       />
 
       <section className="container-page grid gap-6 py-10 sm:py-14 lg:grid-cols-[1.4fr_1fr]">
@@ -273,11 +268,6 @@ function CheckoutPage() {
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label>Payment method</Label>
-              <PaymentMethodPicker value={method} onChange={setMethod} />
-            </div>
-
             <Button
               type="submit"
               size="lg"
@@ -286,10 +276,10 @@ function CheckoutPage() {
             >
               {processing ? (
                 <>
-                  <Loader2 className="animate-spin" /> Processing payment…
+                  <Loader2 className="animate-spin" /> Sending your request…
                 </>
               ) : (
-                `Pay ${formatTZS(total)}`
+                "Request my t-shirt"
               )}
             </Button>
           </form>
@@ -332,7 +322,7 @@ function CheckoutPage() {
               </div>
             </div>
             <p className="flex items-center gap-2 text-xs text-muted-foreground">
-              <ShieldCheck className="size-4 shrink-0" /> Demo checkout — no real payment is taken.
+              <PhoneCall className="size-4 shrink-0" /> We'll contact you to arrange the donation.
             </p>
             <p className="flex items-center gap-2 text-xs text-muted-foreground">
               <Truck className="size-4 shrink-0" /> Delivery within 5–7 working days in Tanzania.

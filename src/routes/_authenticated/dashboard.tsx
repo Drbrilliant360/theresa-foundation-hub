@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { title: "Donor Dashboard — Theresa Foundation" },
-      { name: "description", content: "Track your donations, receipts and t-shirt orders." },
+      { name: "description", content: "Track your donations and t-shirt orders." },
       { property: "og:title", content: "Donor Dashboard — Theresa Foundation" },
       { property: "og:description", content: "Your giving history with Theresa Foundation." },
     ],
@@ -44,7 +44,7 @@ function DashboardPage() {
       <PageHeader
         eyebrow="Donor portal"
         title={`Welcome, ${profile?.full_name || user?.email || "friend"}`}
-        description="Your donations, receipts and supporter t-shirts in one place."
+        description="Your donations and supporter t-shirts in one place."
       />
       <section className="container-page space-y-8 py-10">
         <div className="flex flex-wrap items-center justify-between gap-3">

@@ -17,6 +17,18 @@ In production, set `DATABASE_URL` as a secret on the host (Vercel, Cloudflare or
 
 The first account to open `/admin` can claim the admin role while no admin exists.
 
+### Donations are requests
+
+The site takes no payment. A visitor submits their name, email, phone and the
+amount they would like to give; it is saved as a `pending` donation, shown in
+the admin panel under Donations for the team to follow up. The admin marks it
+`completed` once received.
+
+The email alert to the admin is written but switched off until the foundation
+has a domain verified in Resend. To turn it on, follow the steps in the comment
+on `notifyAdmin()` in `src/lib/api/public.functions.ts`. `npm run email:test`
+still sends a sample of the notification to `ADMIN_NOTIFY_EMAIL`.
+
 src/
 
 │

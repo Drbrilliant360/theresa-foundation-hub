@@ -70,6 +70,8 @@ function AdminOrders() {
                 <td className="p-3" data-label="Donor"><div>
                   <p className="font-medium">{o.donations?.donor_name ?? "—"}</p>
                   <p className="text-xs text-muted-foreground">{o.donations?.reference}</p>
+                  {o.donations?.donor_phone && <p className="text-xs text-muted-foreground">{o.donations.donor_phone}</p>}
+                  {o.delivery_address && <p className="text-xs text-muted-foreground">{o.delivery_address}{o.delivery_city ? `, ${o.delivery_city}` : ""}</p>}
                 </div></td>
                 <td className="p-3 text-muted-foreground" data-label="Design"><div>{o.tshirt_templates?.name ?? "—"}</div></td>
                 <td className="p-3" data-label="Size"><div><Badge variant="outline">{o.size}</Badge></div></td>

@@ -1,8 +1,18 @@
-// Server functions anyone can call: public reads, donating, ordering and the
-// contact form. Signed-in callers are attached to what they create.
+// Server functions anyone can call: public reads, donation and t-shirt
+// requests, and the contact form. Signed-in callers are attached to what they
+// create. The site takes no payment: a request is stored as 'pending' for the
+// admin to follow up from the dashboard (the email alert is disabled for now).
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+// EMAIL DISABLED: uncomment with the block in notifyAdmin() below.
+// import { getRequestHeader } from "@tanstack/react-start/server";
 import { currentUser } from "@/server/auth.server";
+import {
+  // EMAIL DISABLED: uncomment with the block in notifyAdmin() below.
+  // donationRequestEmail,
+  // sendAdminEmail,
+  type DonationRequestEmail,
+} from "@/server/email.server";
 import { db, pgCode } from "@/server/db.server";
 import {
   DONATION_FREQUENCIES,
@@ -13,7 +23,6 @@ import {
   type TshirtInventory,
   type TshirtTemplate,
 } from "@/lib/db-types";
-import { PAYMENT_METHODS } from "@/lib/format";
 import { validate } from "./validate";
 
 export const listCampaigns = createServerFn({ method: "GET" })
@@ -90,11 +99,37 @@ const donor = {
   reference: z.string().regex(/^TF(-TS)?-[A-Z0-9]{4}-[A-Z0-9]{4}$/, "Invalid reference"),
   donor_name: z.string().trim().min(1, "Enter your name").max(120),
   donor_email: z.string().trim().email("Enter a valid email address").max(254),
-  donor_phone: z.string().trim().max(40).nullable(),
-  payment_method: z
+  donor_phone: z
     .string()
-    .refine((id) => PAYMENT_METHODS.some((m) => m.id === id), "Choose a payment method"),
+    .trim()
+    .max(40)
+    .regex(/^\+?[\d\s().-]{7,}$/, "Enter a phone number we can reach you on"),
 };
+
+/**
+ * Emails the admin about a new request.
+ *
+ * EMAIL DISABLED FOR NOW. Requests are still saved and shown in the admin
+ * dashboard; only the email is switched off, because Resend will not deliver
+ * to other people until the foundation has its own verified domain.
+ *
+ * To switch it back on once the domain is verified in Resend:
+ *   1. Set EMAIL_FROM (an address on that domain), RESEND_API_KEY and
+ *      ADMIN_NOTIFY_EMAIL in the environment (see .env.example).
+ *   2. Uncomment the block below and the three imports at the top of this file.
+ *   3. Run `npm run email:test` to confirm delivery.
+ */
+async function notifyAdmin(request: DonationRequestEmail): Promise<void> {
+  void request;
+  // try {
+  //   const siteUrl = process.env["SITE_URL"] || getRequestHeader("origin");
+  //   const message = donationRequestEmail({ ...request, siteUrl });
+  //   // The request is already saved, so a failed email is logged, not shown to the donor.
+  //   await sendAdminEmail({ ...message, replyTo: request.donorEmail });
+  // } catch (error) {
+  //   console.error("Admin notification email failed:", error);
+  // }
+}
 
 const donationInput = z.object({
   ...donor,
@@ -109,14 +144,32 @@ export const createDonation = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const user = await currentUser();
     const sql = db();
-    await sql`
-      insert into donations
-        (reference, user_id, donor_name, donor_email, donor_phone, amount, frequency,
-         anonymous, campaign_id, payment_method, status)
-      values
-        (${data.reference}, ${user?.id ?? null}, ${data.donor_name}, ${data.donor_email},
-         ${data.donor_phone}, ${data.amount}, ${data.frequency}, ${data.anonymous},
-         ${data.campaign_id}, ${data.payment_method}, 'completed')`;
+    try {
+      await sql`
+        insert into donations
+          (reference, user_id, donor_name, donor_email, donor_phone, amount, frequency,
+           anonymous, campaign_id, status)
+        values
+          (${data.reference}, ${user?.id ?? null}, ${data.donor_name}, ${data.donor_email},
+           ${data.donor_phone}, ${data.amount}, ${data.frequency}, ${data.anonymous},
+           ${data.campaign_id}, 'pending')`;
+    } catch (error) {
+      if (pgCode(error) === "23505") throw new Error("This request was already submitted.");
+      throw error;
+    }
+    const campaigns = data.campaign_id
+      ? await sql`select title from campaigns where id = ${data.campaign_id}`
+      : [];
+    await notifyAdmin({
+      reference: data.reference,
+      donorName: data.donor_name,
+      donorEmail: data.donor_email,
+      donorPhone: data.donor_phone,
+      amount: data.amount,
+      frequency: data.frequency,
+      campaignTitle: (campaigns[0] as { title: string } | undefined)?.title ?? null,
+      anonymous: data.anonymous,
+    });
     return { reference: data.reference };
   });
 
@@ -124,18 +177,20 @@ const orderInput = z.object({
   ...donor,
   template_id: z.string().uuid(),
   size: z.enum(TSHIRT_SIZE_VALUES),
+  city: z.string().trim().min(1, "Enter your city").max(120),
+  address: z.string().trim().min(1, "Enter a delivery address").max(300),
 });
 
-/** Records the qualifying donation and its t-shirt order together, or neither. */
+/** Records the donation request and its t-shirt order together, or neither. */
 export const createTshirtOrder = createServerFn({ method: "POST" })
   .validator(validate(orderInput))
   .handler(async ({ data }) => {
     const user = await currentUser();
     const sql = db();
     const templates = await sql`
-      select min_donation_amount from tshirt_templates
+      select name, min_donation_amount from tshirt_templates
       where id = ${data.template_id} and active`;
-    const template = templates[0] as { min_donation_amount: number } | undefined;
+    const template = templates[0] as { name: string; min_donation_amount: number } | undefined;
     if (!template) throw new Error("That t-shirt design is no longer available.");
 
     const donationId = crypto.randomUUID();
@@ -144,20 +199,33 @@ export const createTshirtOrder = createServerFn({ method: "POST" })
       await sql.transaction([
         sql`
           insert into donations
-            (id, reference, user_id, donor_name, donor_email, donor_phone, amount,
-             payment_method, status)
+            (id, reference, user_id, donor_name, donor_email, donor_phone, amount, status)
           values
             (${donationId}, ${data.reference}, ${userId}, ${data.donor_name},
              ${data.donor_email}, ${data.donor_phone}, ${template.min_donation_amount},
-             ${data.payment_method}, 'completed')`,
+             'pending')`,
         sql`
-          insert into tshirt_orders (donation_id, user_id, template_id, size)
-          values (${donationId}, ${userId}, ${data.template_id}, ${data.size})`,
+          insert into tshirt_orders
+            (donation_id, user_id, template_id, size, delivery_city, delivery_address)
+          values
+            (${donationId}, ${userId}, ${data.template_id}, ${data.size}, ${data.city},
+             ${data.address})`,
       ]);
     } catch (error) {
-      if (pgCode(error) === "23505") throw new Error("This order was already submitted.");
+      if (pgCode(error) === "23505") throw new Error("This request was already submitted.");
       throw error;
     }
+    await notifyAdmin({
+      reference: data.reference,
+      donorName: data.donor_name,
+      donorEmail: data.donor_email,
+      donorPhone: data.donor_phone,
+      amount: template.min_donation_amount,
+      frequency: "one_time",
+      campaignTitle: null,
+      anonymous: false,
+      tshirt: { name: template.name, size: data.size, city: data.city, address: data.address },
+    });
     return { reference: data.reference };
   });
 
