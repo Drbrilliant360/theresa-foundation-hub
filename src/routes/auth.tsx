@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
+import { signIn, signUp } from "@/lib/api/auth.functions";
+import { setSignedIn, useAuth } from "@/hooks/useAuth";
+import { errorMessage } from "@/lib/errors";
 
 type AuthSearch = { mode?: "login" | "register" | undefined };
 
@@ -52,14 +53,16 @@ function AuthPage() {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     setBusy(true);
-    const { error } = await supabase.auth.signInWithPassword({
-      email: String(fd.get("email")),
-      password: String(fd.get("password")),
-    });
-    setBusy(false);
-    if (error) {
-      toast.error(error.message);
+    try {
+      const signedIn = await signIn({
+        data: { email: String(fd.get("email")), password: String(fd.get("password")) },
+      });
+      setSignedIn(signedIn);
+    } catch (error) {
+      toast.error(errorMessage(error));
       return;
+    } finally {
+      setBusy(false);
     }
     toast.success("Welcome back!");
     navigate({ to: "/dashboard" });
@@ -69,20 +72,23 @@ function AuthPage() {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     setBusy(true);
-    const { error } = await supabase.auth.signUp({
-      email: String(fd.get("email")),
-      password: String(fd.get("password")),
-      options: {
-        emailRedirectTo: `${window.location.origin}/dashboard`,
-        data: { full_name: String(fd.get("full_name")) },
-      },
-    });
-    setBusy(false);
-    if (error) {
-      toast.error(error.message);
+    try {
+      const created = await signUp({
+        data: {
+          email: String(fd.get("email")),
+          password: String(fd.get("password")),
+          full_name: String(fd.get("full_name")),
+        },
+      });
+      setSignedIn(created);
+    } catch (error) {
+      toast.error(errorMessage(error));
       return;
+    } finally {
+      setBusy(false);
     }
-    toast.success("Account created. Check your email if confirmation is required.");
+    toast.success("Account created. Welcome!");
+    navigate({ to: "/dashboard" });
   }
 
   return (

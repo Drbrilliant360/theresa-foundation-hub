@@ -10,7 +10,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { supabase } from "@/integrations/supabase/client";
+import {
+  adminAddFaq,
+  adminAddTestimonial,
+  adminDeleteFaq,
+  adminDeleteTestimonial,
+  adminSetTestimonialPublished,
+} from "@/lib/api/admin.functions";
+import { errorMessage } from "@/lib/errors";
 import { useAdminFaqs, useAdminTestimonials, useInvalidateAdmin } from "@/hooks/useAdmin";
 
 export const Route = createFileRoute("/_authenticated/admin/content")({
@@ -41,14 +48,17 @@ function AdminContent() {
       toast.error("Name and story are required");
       return;
     }
-    const { error } = await supabase.from("testimonials").insert({
-      name: story.name,
-      role: story.role,
-      story: story.story,
-      sort_order: (testimonials ?? []).length,
-    });
-    if (error) {
-      toast.error(error.message);
+    try {
+      await adminAddTestimonial({
+        data: {
+          name: story.name,
+          role: story.role,
+          story: story.story,
+          sort_order: (testimonials ?? []).length,
+        },
+      });
+    } catch (error) {
+      toast.error(errorMessage(error));
       return;
     }
     toast.success("Testimonial added");
@@ -57,18 +67,20 @@ function AdminContent() {
   };
 
   const togglePublished = async (id: string, published: boolean) => {
-    const { error } = await supabase.from("testimonials").update({ published }).eq("id", id);
-    if (error) {
-      toast.error(error.message);
+    try {
+      await adminSetTestimonialPublished({ data: { id, published } });
+    } catch (error) {
+      toast.error(errorMessage(error));
       return;
     }
     void invalidate("testimonials");
   };
 
   const removeTestimonial = async (id: string) => {
-    const { error } = await supabase.from("testimonials").delete().eq("id", id);
-    if (error) {
-      toast.error(error.message);
+    try {
+      await adminDeleteTestimonial({ data: { id } });
+    } catch (error) {
+      toast.error(errorMessage(error));
       return;
     }
     void invalidate("testimonials");
@@ -79,11 +91,12 @@ function AdminContent() {
       toast.error("Question and answer are required");
       return;
     }
-    const { error } = await supabase
-      .from("faqs")
-      .insert({ question: faq.question, answer: faq.answer, sort_order: (faqs ?? []).length });
-    if (error) {
-      toast.error(error.message);
+    try {
+      await adminAddFaq({
+        data: { question: faq.question, answer: faq.answer, sort_order: (faqs ?? []).length },
+      });
+    } catch (error) {
+      toast.error(errorMessage(error));
       return;
     }
     toast.success("FAQ added");
@@ -92,9 +105,10 @@ function AdminContent() {
   };
 
   const removeFaq = async (id: string) => {
-    const { error } = await supabase.from("faqs").delete().eq("id", id);
-    if (error) {
-      toast.error(error.message);
+    try {
+      await adminDeleteFaq({ data: { id } });
+    } catch (error) {
+      toast.error(errorMessage(error));
       return;
     }
     void invalidate("faqs");

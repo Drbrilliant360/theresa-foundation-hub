@@ -10,7 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PaymentMethodPicker } from "@/components/site/PaymentMethodPicker";
 import { ShareButtons } from "@/components/site/ShareButtons";
-import { supabase } from "@/integrations/supabase/client";
+import { createDonation } from "@/lib/api/public.functions";
+import { errorMessage } from "@/lib/errors";
 import { useAuth } from "@/hooks/useAuth";
 import { useCampaigns, useProfile } from "@/hooks/useData";
 import { formatTZS, impactFor, makeReference } from "@/lib/format";
@@ -84,30 +85,25 @@ function DonatePage() {
     setProcessing(true);
     try {
       await new Promise((r) => setTimeout(r, 1500));
-      // No .select(): guests are not allowed to read donations back, which
-      // made the whole insert fail. The reference is generated above instead.
-      const { error } = await supabase.from("donations").insert({
-        reference,
-        user_id: user?.id ?? null,
-        donor_name: String(fd.get("donor_name") ?? "").trim(),
-        donor_email: String(fd.get("donor_email") ?? "").trim(),
-        donor_phone: String(fd.get("donor_phone") ?? "").trim() || null,
-        amount: Math.round(amount),
-        frequency,
-        anonymous,
-        campaign_id: selected?.id ?? null,
-        payment_method: method,
-        status: "completed",
+      // The server attaches the signed-in donor (if any) from the session.
+      await createDonation({
+        data: {
+          reference,
+          donor_name: String(fd.get("donor_name") ?? "").trim(),
+          donor_email: String(fd.get("donor_email") ?? "").trim(),
+          donor_phone: String(fd.get("donor_phone") ?? "").trim() || null,
+          amount: Math.round(amount),
+          frequency,
+          anonymous,
+          campaign_id: selected?.id ?? null,
+          payment_method: method,
+        },
       });
-      if (error) {
-        toast.error("We couldn't record your donation", { description: error.message });
-        return;
-      }
       setReceipt({ reference, amount: Math.round(amount) });
       window.scrollTo({ top: 0 });
       toast.success("Thank you for your donation!");
-    } catch {
-      toast.error("Connection problem. Check your internet and try again.");
+    } catch (error) {
+      toast.error("We couldn't record your donation", { description: errorMessage(error) });
     } finally {
       setProcessing(false);
     }

@@ -4,7 +4,8 @@ import { toast } from "sonner";
 import { AdminPageTitle } from "@/components/admin/AdminShell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
+import { adminDeleteMessage } from "@/lib/api/admin.functions";
+import { errorMessage } from "@/lib/errors";
 import { useAdminMessages, useInvalidateAdmin } from "@/hooks/useAdmin";
 import { formatDate } from "@/lib/format";
 
@@ -29,9 +30,10 @@ function AdminMessages() {
 
   const remove = async (id: string) => {
     if (!confirm("Delete this message?")) return;
-    const { error } = await supabase.from("contact_messages").delete().eq("id", id);
-    if (error) {
-      toast.error(error.message);
+    try {
+      await adminDeleteMessage({ data: { id } });
+    } catch (error) {
+      toast.error(errorMessage(error));
       return;
     }
     toast.success("Message deleted");

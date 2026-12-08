@@ -5,6 +5,13 @@
 //     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { loadEnv } from "vite";
+
+// Vite only exposes VITE_* variables, and only to the browser. The server code
+// reads the Neon connection string from process.env, so load it from .env.local
+// for local dev. In production the host provides DATABASE_URL directly.
+const localDatabaseUrl = loadEnv("development", process.cwd(), "DATABASE_")["DATABASE_URL"];
+if (localDatabaseUrl && !process.env["DATABASE_URL"]) process.env["DATABASE_URL"] = localDatabaseUrl;
 
 export default defineConfig({
   tanstackStart: {

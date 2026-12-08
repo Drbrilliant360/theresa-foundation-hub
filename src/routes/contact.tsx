@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { supabase } from "@/integrations/supabase/client";
+import { sendContactMessage } from "@/lib/api/public.functions";
 import { aboutImage } from "@/lib/images";
 
 export const Route = createFileRoute("/contact")({
@@ -40,15 +40,19 @@ function Contact() {
     const form = e.currentTarget;
     const fd = new FormData(form);
     setSaving(true);
-    const { error } = await supabase.from("contact_messages").insert({
-      name: String(fd.get("name")),
-      email: String(fd.get("email")),
-      message: String(fd.get("message")),
-    });
-    setSaving(false);
-    if (error) {
+    try {
+      await sendContactMessage({
+        data: {
+          name: String(fd.get("name")),
+          email: String(fd.get("email")),
+          message: String(fd.get("message")),
+        },
+      });
+    } catch {
       toast.error("Could not send your message. Please try again.");
       return;
+    } finally {
+      setSaving(false);
     }
     toast.success("Message sent — we'll be in touch soon.");
     form.reset();

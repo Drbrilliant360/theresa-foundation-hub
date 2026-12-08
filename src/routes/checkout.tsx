@@ -10,7 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PaymentMethodPicker } from "@/components/site/PaymentMethodPicker";
-import { supabase } from "@/integrations/supabase/client";
+import { createTshirtOrder } from "@/lib/api/public.functions";
+import { errorMessage } from "@/lib/errors";
 import { useAuth } from "@/hooks/useAuth";
 import { useInventory, useProfile, useTemplates } from "@/hooks/useData";
 import { useQueryClient } from "@tanstack/react-query";
@@ -83,46 +84,28 @@ function CheckoutPage() {
     e.preventDefault();
     if (processing || !selected || allSoldOut) return;
     const fd = new FormData(e.currentTarget);
-    const donationId = crypto.randomUUID();
     const ref = makeReference("TF-TS");
     setProcessing(true);
     try {
       await new Promise((r) => setTimeout(r, 1500));
-      // Ids are generated here because guests cannot read inserted rows back.
-      const { error: donationError } = await supabase.from("donations").insert({
-        id: donationId,
-        reference: ref,
-        user_id: user?.id ?? null,
-        donor_name: String(fd.get("name") ?? "").trim(),
-        donor_email: String(fd.get("email") ?? "").trim(),
-        donor_phone: String(fd.get("phone") ?? "").trim() || null,
-        amount: donation,
-        payment_method: method,
-        status: "completed",
+      // One call records the donation and the order together, or neither.
+      await createTshirtOrder({
+        data: {
+          reference: ref,
+          donor_name: String(fd.get("name") ?? "").trim(),
+          donor_email: String(fd.get("email") ?? "").trim(),
+          donor_phone: String(fd.get("phone") ?? "").trim() || null,
+          payment_method: method,
+          template_id: selected.id,
+          size,
+        },
       });
-      if (donationError) {
-        toast.error("We couldn't place your order", { description: donationError.message });
-        return;
-      }
-      const { error: orderError } = await supabase.from("tshirt_orders").insert({
-        donation_id: donationId,
-        user_id: user?.id ?? null,
-        template_id: selected.id,
-        size,
-      });
-      if (orderError) {
-        toast.error("Your donation was recorded, but the t-shirt order failed", {
-          description: `Please contact us with reference ${ref}.`,
-          duration: 15000,
-        });
-        return;
-      }
       void queryClient.invalidateQueries({ queryKey: ["my-orders"] });
       void queryClient.invalidateQueries({ queryKey: ["my-donations"] });
       setReference(ref);
       window.scrollTo({ top: 0 });
-    } catch {
-      toast.error("Connection problem. Check your internet and try again.");
+    } catch (error) {
+      toast.error("We couldn't place your order", { description: errorMessage(error) });
     } finally {
       setProcessing(false);
     }

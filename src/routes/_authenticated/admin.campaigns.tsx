@@ -23,7 +23,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { supabase } from "@/integrations/supabase/client";
+import { adminDeleteCampaign, adminSaveCampaign } from "@/lib/api/admin.functions";
+import { errorMessage } from "@/lib/errors";
 import { useAdminCampaigns, useInvalidateAdmin } from "@/hooks/useAdmin";
 import { formatTZS } from "@/lib/format";
 
@@ -90,13 +91,13 @@ function AdminCampaigns() {
       status: draft.status as "draft" | "active" | "paused" | "completed",
       featured: draft.featured,
     };
-    const { error } = draft.id
-      ? await supabase.from("campaigns").update(payload).eq("id", draft.id)
-      : await supabase.from("campaigns").insert(payload);
-    setSaving(false);
-    if (error) {
-      toast.error(error.message);
+    try {
+      await adminSaveCampaign({ data: { id: draft.id, ...payload } });
+    } catch (error) {
+      toast.error(errorMessage(error));
       return;
+    } finally {
+      setSaving(false);
     }
     toast.success(draft.id ? "Campaign updated" : "Campaign created");
     setDraft(null);
@@ -105,9 +106,10 @@ function AdminCampaigns() {
 
   const remove = async (id: string, title: string) => {
     if (!confirm(`Delete campaign "${title}"?`)) return;
-    const { error } = await supabase.from("campaigns").delete().eq("id", id);
-    if (error) {
-      toast.error(error.message);
+    try {
+      await adminDeleteCampaign({ data: { id } });
+    } catch (error) {
+      toast.error(errorMessage(error));
       return;
     }
     toast.success("Campaign deleted");

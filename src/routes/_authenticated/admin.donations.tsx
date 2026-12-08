@@ -12,7 +12,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { supabase } from "@/integrations/supabase/client";
+import { adminSetDonationStatus } from "@/lib/api/admin.functions";
+import { errorMessage } from "@/lib/errors";
 import { useAdminDonations, useInvalidateAdmin } from "@/hooks/useAdmin";
 import { formatDate, formatTZS, paymentLabel } from "@/lib/format";
 
@@ -55,12 +56,12 @@ function AdminDonations() {
   const total = rows.filter((d) => d.status === "completed").reduce((s, d) => s + Number(d.amount), 0);
 
   const setDonationStatus = async (id: string, value: string) => {
-    const { error } = await supabase
-      .from("donations")
-      .update({ status: value as (typeof STATUSES)[number] })
-      .eq("id", id);
-    if (error) {
-      toast.error(error.message);
+    try {
+      await adminSetDonationStatus({
+        data: { id, status: value as (typeof STATUSES)[number] },
+      });
+    } catch (error) {
+      toast.error(errorMessage(error));
       return;
     }
     toast.success("Donation updated");

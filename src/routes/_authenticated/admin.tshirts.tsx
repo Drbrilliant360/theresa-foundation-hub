@@ -16,7 +16,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { supabase } from "@/integrations/supabase/client";
+import {
+  adminSaveTemplate,
+  adminSetStock,
+  adminSetTemplateActive,
+} from "@/lib/api/admin.functions";
+import { errorMessage } from "@/lib/errors";
 import { useAdminTemplates, useInvalidateAdmin } from "@/hooks/useAdmin";
 import { formatTZS, TSHIRT_SIZES, type TshirtSize } from "@/lib/format";
 import { imageFor } from "@/lib/images";
@@ -76,13 +81,13 @@ function AdminTshirts() {
       image_key: draft.image_key,
       min_donation_amount: Number(draft.min_donation_amount || 0),
     };
-    const { error } = draft.id
-      ? await supabase.from("tshirt_templates").update(payload).eq("id", draft.id)
-      : await supabase.from("tshirt_templates").insert(payload);
-    setSaving(false);
-    if (error) {
-      toast.error(error.message);
+    try {
+      await adminSaveTemplate({ data: { id: draft.id, ...payload } });
+    } catch (error) {
+      toast.error(errorMessage(error));
       return;
+    } finally {
+      setSaving(false);
     }
     toast.success(draft.id ? "Design updated" : "Design created");
     setDraft(null);
@@ -90,22 +95,20 @@ function AdminTshirts() {
   };
 
   const toggleActive = async (id: string, active: boolean) => {
-    const { error } = await supabase.from("tshirt_templates").update({ active }).eq("id", id);
-    if (error) {
-      toast.error(error.message);
+    try {
+      await adminSetTemplateActive({ data: { id, active } });
+    } catch (error) {
+      toast.error(errorMessage(error));
       return;
     }
     void invalidate("templates");
   };
 
-  const setStock = async (templateId: string, size: TshirtSize, quantity: number, rowId?: string) => {
-    const { error } = rowId
-      ? await supabase.from("tshirt_inventory").update({ quantity_available: quantity }).eq("id", rowId)
-      : await supabase
-          .from("tshirt_inventory")
-          .insert({ template_id: templateId, size, quantity_available: quantity });
-    if (error) {
-      toast.error(error.message);
+  const setStock = async (templateId: string, size: TshirtSize, quantity: number) => {
+    try {
+      await adminSetStock({ data: { templateId, size, quantity } });
+    } catch (error) {
+      toast.error(errorMessage(error));
       return;
     }
     void invalidate("templates");
@@ -150,7 +153,7 @@ function AdminTshirts() {
                         type="number"
                         defaultValue={row?.quantity_available ?? 0}
                         onBlur={(e) =>
-                          void setStock(t.id, size, Number(e.target.value || 0), row?.id)
+                          void setStock(t.id, size, Number(e.target.value || 0))
                         }
                       />
                     </div>

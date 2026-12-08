@@ -1,5 +1,22 @@
 # Theresa Foundation Hub
 
+## Backend (Neon Postgres)
+
+The app stores everything in a Neon Postgres database and signs users in with
+its own email/password accounts (cookie sessions kept in the `sessions` table).
+
+1. Copy `.env.example` to `.env.local` and set `DATABASE_URL` to your Neon connection string.
+2. `npm run db:migrate` creates the tables and seed content (safe to re-run).
+3. `npm run dev` starts the site on http://localhost:8080.
+
+In production, set `DATABASE_URL` as a secret on the host (Vercel, Cloudflare or Lovable).
+
+- `db/migrations/` — SQL schema and seed data, applied in filename order.
+- `src/server/` — server-only database connection and authentication.
+- `src/lib/api/` — server functions the pages call; all access rules live here.
+
+The first account to open `/admin` can claim the admin role while no admin exists.
+
 src/
 
 │

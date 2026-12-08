@@ -5,7 +5,8 @@ import { AdminPageTitle } from "@/components/admin/AdminShell";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
+import { adminGrantAdmin, adminRevokeAdmin } from "@/lib/api/admin.functions";
+import { errorMessage } from "@/lib/errors";
 import { useAdminProfiles, useInvalidateAdmin } from "@/hooks/useAdmin";
 import { useAuth } from "@/hooks/useAuth";
 import { formatDate } from "@/lib/format";
@@ -31,9 +32,10 @@ function AdminUsers() {
   const { user } = useAuth();
 
   const grant = async (userId: string) => {
-    const { error } = await supabase.from("user_roles").insert({ user_id: userId, role: "admin" });
-    if (error) {
-      toast.error(error.message);
+    try {
+      await adminGrantAdmin({ data: { userId } });
+    } catch (error) {
+      toast.error(errorMessage(error));
       return;
     }
     toast.success("Admin role granted");
@@ -41,13 +43,10 @@ function AdminUsers() {
   };
 
   const revoke = async (userId: string) => {
-    const { error } = await supabase
-      .from("user_roles")
-      .delete()
-      .eq("user_id", userId)
-      .eq("role", "admin");
-    if (error) {
-      toast.error(error.message);
+    try {
+      await adminRevokeAdmin({ data: { userId } });
+    } catch (error) {
+      toast.error(errorMessage(error));
       return;
     }
     toast.success("Admin role revoked");

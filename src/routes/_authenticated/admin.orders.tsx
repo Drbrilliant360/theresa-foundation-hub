@@ -10,7 +10,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { supabase } from "@/integrations/supabase/client";
+import { adminSetOrderStatus } from "@/lib/api/admin.functions";
+import { errorMessage } from "@/lib/errors";
 import { useAdminOrders, useInvalidateAdmin } from "@/hooks/useAdmin";
 import { formatDate, ORDER_STEPS, ORDER_STEP_LABELS } from "@/lib/format";
 
@@ -34,12 +35,12 @@ function AdminOrders() {
   const invalidate = useInvalidateAdmin();
 
   const setStatus = async (id: string, value: string) => {
-    const { error } = await supabase
-      .from("tshirt_orders")
-      .update({ status: value as (typeof ORDER_STEPS)[number] })
-      .eq("id", id);
-    if (error) {
-      toast.error(error.message);
+    try {
+      await adminSetOrderStatus({
+        data: { id, status: value as (typeof ORDER_STEPS)[number] },
+      });
+    } catch (error) {
+      toast.error(errorMessage(error));
       return;
     }
     toast.success("Order status updated");
