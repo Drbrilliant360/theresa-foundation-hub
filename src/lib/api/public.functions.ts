@@ -14,6 +14,7 @@ import {
   type DonationRequestEmail,
 } from "@/server/email.server";
 import { db, pgCode } from "@/server/db.server";
+import { clientIp, rateLimit } from "@/server/rate-limit.server";
 import {
   DONATION_FREQUENCIES,
   TSHIRT_SIZE_VALUES,
@@ -23,6 +24,7 @@ import {
   type TshirtInventory,
   type TshirtTemplate,
 } from "@/lib/db-types";
+import { PublicError } from "@/lib/errors";
 import { validate } from "./validate";
 
 export const listCampaigns = createServerFn({ method: "GET" })
@@ -142,6 +144,7 @@ const donationInput = z.object({
 export const createDonation = createServerFn({ method: "POST" })
   .validator(validate(donationInput))
   .handler(async ({ data }) => {
+    await rateLimit("request-ip", clientIp(), 10, 60 * 60);
     const user = await currentUser();
     const sql = db();
     try {
@@ -154,7 +157,7 @@ export const createDonation = createServerFn({ method: "POST" })
            ${data.donor_phone}, ${data.amount}, ${data.frequency}, ${data.anonymous},
            ${data.campaign_id}, 'pending')`;
     } catch (error) {
-      if (pgCode(error) === "23505") throw new Error("This request was already submitted.");
+      if (pgCode(error) === "23505") throw new PublicError("This request was already submitted.");
       throw error;
     }
     const campaigns = data.campaign_id
@@ -185,13 +188,23 @@ const orderInput = z.object({
 export const createTshirtOrder = createServerFn({ method: "POST" })
   .validator(validate(orderInput))
   .handler(async ({ data }) => {
+    await rateLimit("request-ip", clientIp(), 10, 60 * 60);
     const user = await currentUser();
     const sql = db();
     const templates = await sql`
       select name, min_donation_amount from tshirt_templates
       where id = ${data.template_id} and active`;
     const template = templates[0] as { name: string; min_donation_amount: number } | undefined;
-    if (!template) throw new Error("That t-shirt design is no longer available.");
+    if (!template) throw new PublicError("That t-shirt design is no longer available.");
+
+    // A size with no stock row is unlimited; a row at zero is sold out.
+    const stock = await sql`
+      select quantity_available from tshirt_inventory
+      where template_id = ${data.template_id} and size = ${data.size}`;
+    const available = (stock[0] as { quantity_available: number } | undefined)?.quantity_available;
+    if (available !== undefined && available <= 0) {
+      throw new PublicError("That size has just sold out. Please choose another size.");
+    }
 
     const donationId = crypto.randomUUID();
     const userId = user?.id ?? null;
@@ -210,9 +223,14 @@ export const createTshirtOrder = createServerFn({ method: "POST" })
           values
             (${donationId}, ${userId}, ${data.template_id}, ${data.size}, ${data.city},
              ${data.address})`,
+        // Reserve one shirt so the size shows as sold out when stock runs down.
+        sql`
+          update tshirt_inventory set quantity_available = quantity_available - 1
+          where template_id = ${data.template_id} and size = ${data.size}
+            and quantity_available > 0`,
       ]);
     } catch (error) {
-      if (pgCode(error) === "23505") throw new Error("This request was already submitted.");
+      if (pgCode(error) === "23505") throw new PublicError("This request was already submitted.");
       throw error;
     }
     await notifyAdmin({
@@ -238,6 +256,7 @@ const contactInput = z.object({
 export const sendContactMessage = createServerFn({ method: "POST" })
   .validator(validate(contactInput))
   .handler(async ({ data }) => {
+    await rateLimit("contact-ip", clientIp(), 5, 60 * 60);
     const sql = db();
     await sql`
       insert into contact_messages (name, email, message)

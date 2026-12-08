@@ -1,6 +1,7 @@
 // Server-only authentication: password hashing and cookie sessions stored in
 // Neon. Replaces Supabase Auth.
 import { deleteCookie, getCookie, setCookie } from "@tanstack/react-start/server";
+import { PublicError } from "../lib/errors";
 import { db } from "./db.server";
 
 export type SessionUser = { id: string; email: string; isAdmin: boolean };
@@ -53,6 +54,17 @@ export async function verifyPassword(password: string, stored: string): Promise<
   return diff === 0;
 }
 
+let dummyHash: Promise<string> | undefined;
+
+/**
+ * Spends the same time as checking a real password. Used when the email is
+ * unknown, so response time does not reveal which emails have accounts.
+ */
+export async function verifyDummyPassword(password: string): Promise<void> {
+  dummyHash ??= hashPassword("not-a-real-password");
+  await verifyPassword(password, await dummyHash);
+}
+
 async function sha256Hex(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -102,12 +114,12 @@ export async function currentUser(): Promise<SessionUser | null> {
 
 export async function requireUser(): Promise<SessionUser> {
   const user = await currentUser();
-  if (!user) throw new Error("Please sign in to continue.");
+  if (!user) throw new PublicError("Please sign in to continue.");
   return user;
 }
 
 export async function requireAdmin(): Promise<SessionUser> {
   const user = await requireUser();
-  if (!user.isAdmin) throw new Error("Administrator access is required.");
+  if (!user.isAdmin) throw new PublicError("Administrator access is required.");
   return user;
 }

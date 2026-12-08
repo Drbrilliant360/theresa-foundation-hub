@@ -10,12 +10,30 @@ its own email/password accounts (cookie sessions kept in the `sessions` table).
 3. `npm run dev` starts the site on http://localhost:8080.
 
 In production, set `DATABASE_URL` as a secret on the host (Vercel, Cloudflare or Lovable).
+Optionally set `SITE_URL` to the public address of the site.
 
 - `db/migrations/` — SQL schema and seed data, applied in filename order.
 - `src/server/` — server-only database connection and authentication.
 - `src/lib/api/` — server functions the pages call; all access rules live here.
 
-The first account to open `/admin` can claim the admin role while no admin exists.
+### Administrators
+
+Nobody is an administrator by default. Register an account on the site, then
+give it the admin role from your machine:
+
+```sh
+npm run admin:grant -- person@example.org
+```
+
+After that, administrators can grant or revoke the role for others in Admin → Users.
+
+### Security
+
+- Passwords are hashed (PBKDF2-SHA256) and sessions are HTTP-only cookies; only a hash of each session token is stored.
+- Sign-in, sign-up and the public forms are rate limited per network address (`rate_limits` table).
+- Production responses carry a content security policy and related headers (`src/start.ts`).
+- Server functions only return messages written for visitors; unexpected errors are logged on the server.
+- There is no password reset yet, because the site does not send email.
 
 ### Donations are requests
 
@@ -28,6 +46,12 @@ The email alert to the admin is written but switched off until the foundation
 has a domain verified in Resend. To turn it on, follow the steps in the comment
 on `notifyAdmin()` in `src/lib/api/public.functions.ts`. `npm run email:test`
 still sends a sample of the notification to `ADMIN_NOTIFY_EMAIL`.
+
+## Original planning notes
+
+The outline below is the early plan for the project, kept for reference. It does
+not describe the current code: the real pages are in `src/routes` and the shared
+components in `src/components/site`.
 
 src/
 

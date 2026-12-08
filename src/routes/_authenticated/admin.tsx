@@ -1,8 +1,7 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { AdminShell } from "@/components/admin/AdminShell";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { useClaimAdmin, useIsAdmin } from "@/hooks/useAdmin";
+import { useIsAdmin } from "@/hooks/useAdmin";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminLayout,
@@ -10,7 +9,6 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
 function AdminLayout() {
   const { isAdmin, loading } = useIsAdmin();
-  const claim = useClaimAdmin();
 
   if (loading) {
     return (
@@ -26,21 +24,9 @@ function AdminLayout() {
         <Card className="max-w-md p-8 text-center">
           <h1 className="font-display text-xl font-semibold">Admin access required</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Your account does not have administrator permissions. If this is a new foundation
-            workspace, you can claim the first admin seat.
+            Your account does not have administrator permissions. Ask an existing administrator
+            to grant you access from Admin → Users.
           </p>
-          <Button
-            className="mt-6"
-            disabled={claim.isPending}
-            onClick={() => claim.mutate()}
-          >
-            {claim.isPending ? "Claiming…" : "Claim admin access"}
-          </Button>
-          {claim.isSuccess && !claim.data && (
-            <p className="mt-3 text-sm text-destructive">
-              An administrator already exists. Ask them to grant you access.
-            </p>
-          )}
         </Card>
       </div>
     );

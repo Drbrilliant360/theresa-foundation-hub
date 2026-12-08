@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { PublicError } from "@/lib/errors";
 
 /** Input validator for server functions that reports the first problem in plain words. */
 export function validate<S extends z.ZodTypeAny>(schema: S) {
@@ -7,6 +8,8 @@ export function validate<S extends z.ZodTypeAny>(schema: S) {
     if (result.success) return result.data;
     const issue = result.error.issues[0];
     const field = issue?.path.join(".");
-    throw new Error(field ? `${field}: ${issue?.message}` : (issue?.message ?? "Invalid input"));
+    throw new PublicError(
+      field ? `${field}: ${issue?.message}` : (issue?.message ?? "Invalid input"),
+    );
   };
 }

@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCampaigns } from "@/hooks/useData";
+import { loadPublic } from "@/lib/api/load";
+import { listCampaigns } from "@/lib/api/public.functions";
 import { heroImage } from "@/lib/images";
 import { progressPercent } from "@/lib/format";
 
@@ -30,11 +32,12 @@ export const Route = createFileRoute("/campaigns/")({
       },
     ],
   }),
+  loader: () => loadPublic(() => listCampaigns({ data: { featuredOnly: false } })),
   component: Campaigns,
 });
 
 function Campaigns() {
-  const { data, isLoading } = useCampaigns();
+  const { data, isLoading } = useCampaigns({ initial: Route.useLoaderData() });
   const [category, setCategory] = useState("all");
   const [query, setQuery] = useState("");
 

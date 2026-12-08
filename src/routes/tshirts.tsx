@@ -7,6 +7,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { imageFor, savannaImage } from "@/lib/images";
 import { formatTZS } from "@/lib/format";
 import { useTemplates } from "@/hooks/useData";
+import { loadPublic } from "@/lib/api/load";
+import { listTemplates } from "@/lib/api/public.functions";
 
 export const Route = createFileRoute("/tshirts")({
   head: () => ({
@@ -26,11 +28,12 @@ export const Route = createFileRoute("/tshirts")({
       },
     ],
   }),
+  loader: () => loadPublic(() => listTemplates()),
   component: Tshirts,
 });
 
 function Tshirts() {
-  const { data, isLoading } = useTemplates();
+  const { data, isLoading } = useTemplates(Route.useLoaderData());
 
   return (
     <SiteLayout>

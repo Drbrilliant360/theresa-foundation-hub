@@ -11,6 +11,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
+    "admin:grant": "node --env-file=.env.local scripts/grant-admin.mjs",
+    "typecheck": "tsc --noEmit",
     "email:test": "node --env-file=.env.local scripts/send-test-email.mjs"
   },
   "dependencies": {

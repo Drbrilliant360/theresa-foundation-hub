@@ -8,6 +8,9 @@ import {
   listTemplates,
   listTestimonials,
 } from "@/lib/api/public.functions";
+
+type ImpactStats = Awaited<ReturnType<typeof getImpactStats>>;
+import type { Campaign, Faq, Testimonial, TshirtTemplate } from "@/lib/db-types";
 import {
   getMyProfile,
   listMyDonations,
@@ -15,23 +18,36 @@ import {
   listMyOrders,
 } from "@/lib/api/account.functions";
 
-export function useCampaigns(options?: { featuredOnly?: boolean }) {
+// Public pages load their data on the server (see loadPublic in
+// src/lib/api/load.ts) so it is in the first HTML for search engines and link
+// previews. Each hook takes that data as `initial` and then keeps it fresh.
+
+export function useCampaigns(options?: {
+  featuredOnly?: boolean;
+  initial?: Campaign[] | undefined;
+}) {
   const featuredOnly = options?.featuredOnly ?? false;
   return useQuery({
     queryKey: ["campaigns", featuredOnly],
     queryFn: () => listCampaigns({ data: { featuredOnly } }),
+    initialData: options?.initial,
   });
 }
 
-export function useCampaign(slug: string) {
+export function useCampaign(slug: string, initial?: Campaign | null) {
   return useQuery({
     queryKey: ["campaign", slug],
     queryFn: () => getCampaign({ data: { slug } }),
+    initialData: initial,
   });
 }
 
-export function useTemplates() {
-  return useQuery({ queryKey: ["tshirt_templates"], queryFn: () => listTemplates() });
+export function useTemplates(initial?: TshirtTemplate[]) {
+  return useQuery({
+    queryKey: ["tshirt_templates"],
+    queryFn: () => listTemplates(),
+    initialData: initial,
+  });
 }
 
 export function useInventory(templateId?: string) {
@@ -42,16 +58,24 @@ export function useInventory(templateId?: string) {
   });
 }
 
-export function useTestimonials() {
-  return useQuery({ queryKey: ["testimonials"], queryFn: () => listTestimonials() });
+export function useTestimonials(initial?: Testimonial[]) {
+  return useQuery({
+    queryKey: ["testimonials"],
+    queryFn: () => listTestimonials(),
+    initialData: initial,
+  });
 }
 
-export function useFaqs() {
-  return useQuery({ queryKey: ["faqs"], queryFn: () => listFaqs() });
+export function useFaqs(initial?: Faq[]) {
+  return useQuery({ queryKey: ["faqs"], queryFn: () => listFaqs(), initialData: initial });
 }
 
-export function useImpactStats() {
-  return useQuery({ queryKey: ["impact-stats"], queryFn: () => getImpactStats() });
+export function useImpactStats(initial?: ImpactStats) {
+  return useQuery({
+    queryKey: ["impact-stats"],
+    queryFn: () => getImpactStats(),
+    initialData: initial,
+  });
 }
 
 // The hooks below take the signed-in user's id only to key the cache and to

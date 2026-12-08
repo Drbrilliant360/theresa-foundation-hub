@@ -4,12 +4,14 @@ import {
   currentUser,
   endSession,
   hashPassword,
-  requireUser,
   startSession,
+  verifyDummyPassword,
   verifyPassword,
   type SessionUser,
 } from "@/server/auth.server";
 import { db, pgCode } from "@/server/db.server";
+import { clientIp, rateLimit } from "@/server/rate-limit.server";
+import { PublicError } from "@/lib/errors";
 import { validate } from "./validate";
 
 export type { SessionUser };
@@ -31,14 +33,20 @@ export const getSession = createServerFn({ method: "GET" }).handler(
 export const signIn = createServerFn({ method: "POST" })
   .validator(validate(credentials))
   .handler(async ({ data }): Promise<SessionUser> => {
+    // Slow down password guessing: per account and per network address.
+    await rateLimit("sign-in-email", data.email, 10, 15 * 60);
+    await rateLimit("sign-in-ip", clientIp(), 40, 15 * 60);
     const sql = db();
     const rows = await sql`
       select id, password_hash from users where lower(email) = ${data.email}`;
     const row = rows[0] as { id: string; password_hash: string } | undefined;
-    // Same message for an unknown email and a wrong password, so the form
-    // cannot be used to discover which emails have accounts.
-    if (!row || !(await verifyPassword(data.password, row.password_hash))) {
-      throw new Error("Invalid email or password.");
+    // Same message and same work for an unknown email and a wrong password,
+    // so the form cannot be used to discover which emails have accounts.
+    const valid = row
+      ? await verifyPassword(data.password, row.password_hash)
+      : (await verifyDummyPassword(data.password), false);
+    if (!row || !valid) {
+      throw new PublicError("Invalid email or password.");
     }
     await startSession(row.id);
     const roles = await sql`
@@ -49,6 +57,7 @@ export const signIn = createServerFn({ method: "POST" })
 export const signUp = createServerFn({ method: "POST" })
   .validator(validate(registration))
   .handler(async ({ data }): Promise<SessionUser> => {
+    await rateLimit("sign-up-ip", clientIp(), 5, 60 * 60);
     const sql = db();
     const id = crypto.randomUUID();
     const passwordHash = await hashPassword(data.password);
@@ -60,7 +69,7 @@ export const signUp = createServerFn({ method: "POST" })
       ]);
     } catch (error) {
       if (pgCode(error) === "23505") {
-        throw new Error("An account with this email already exists. Try signing in.");
+        throw new PublicError("An account with this email already exists. Try signing in.");
       }
       throw error;
     }
@@ -71,17 +80,4 @@ export const signUp = createServerFn({ method: "POST" })
 export const signOutSession = createServerFn({ method: "POST" }).handler(async () => {
   await endSession();
   return { ok: true };
-});
-
-/** Bootstrap: the first signed-in user can claim admin while no admin exists. */
-export const claimAdmin = createServerFn({ method: "POST" }).handler(async (): Promise<boolean> => {
-  const user = await requireUser();
-  const sql = db();
-  const inserted = await sql`
-    insert into user_roles (user_id, role)
-    select ${user.id}, 'admin'
-    where not exists (select 1 from user_roles where role = 'admin')
-    on conflict do nothing
-    returning id`;
-  return inserted.length > 0;
 });

@@ -4,6 +4,8 @@ import { Card } from "@/components/ui/card";
 import { formatTZS } from "@/lib/format";
 import { useImpactStats, useTestimonials } from "@/hooks/useData";
 import { careHandsImage } from "@/lib/images";
+import { loadPublic } from "@/lib/api/load";
+import { getImpactStats, listTestimonials } from "@/lib/api/public.functions";
 
 export const Route = createFileRoute("/impact")({
   head: () => ({
@@ -23,6 +25,13 @@ export const Route = createFileRoute("/impact")({
       },
     ],
   }),
+  loader: async () => {
+    const [stats, testimonials] = await Promise.all([
+      loadPublic(() => getImpactStats()),
+      loadPublic(() => listTestimonials()),
+    ]);
+    return { stats, testimonials };
+  },
   component: Impact,
 });
 
@@ -34,8 +43,9 @@ const outcomes = [
 ];
 
 function Impact() {
-  const { data: stats } = useImpactStats();
-  const { data: testimonials } = useTestimonials();
+  const loaded = Route.useLoaderData();
+  const { data: stats } = useImpactStats(loaded.stats);
+  const { data: testimonials } = useTestimonials(loaded.testimonials);
 
   return (
     <SiteLayout>

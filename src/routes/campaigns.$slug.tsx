@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect } from "react";
 import { CalendarClock, ChevronLeft, Users, Target } from "lucide-react";
 import { ShareButtons } from "@/components/site/ShareButtons";
 import { SiteLayout } from "@/components/site/SiteLayout";
@@ -11,35 +10,39 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { imageFor } from "@/lib/images";
 import { formatTZS, progressPercent, daysLeftLabel, formatDate } from "@/lib/format";
 import { useCampaign } from "@/hooks/useData";
+import { loadPublic } from "@/lib/api/load";
+import { getCampaign } from "@/lib/api/public.functions";
 
 export const Route = createFileRoute("/campaigns/$slug")({
-  head: () => ({
-    meta: [
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { title: "Campaign — Theresa Foundation" },
-      {
-        name: "description",
-        content: "Campaign details, fundraising progress and donation options.",
-      },
-      { property: "og:title", content: "Campaign — Theresa Foundation" },
-      {
-        property: "og:description",
-        content: "Campaign details, fundraising progress and donation options.",
-      },
-    ],
-  }),
+  loader: ({ params }) => loadPublic(() => getCampaign({ data: { slug: params.slug } })),
+  // Name the campaign in the tab, search results and shared-link previews.
+  head: ({ loaderData: campaign }) => {
+    const title = campaign ? `${campaign.title} — Theresa Foundation` : "Campaign — Theresa Foundation";
+    const description =
+      campaign?.summary || "Campaign details, fundraising progress and how to support it.";
+    return {
+      meta: [
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        ...(campaign
+          ? [
+              { property: "og:image", content: imageFor(campaign.image_key) },
+              { name: "twitter:image", content: imageFor(campaign.image_key) },
+            ]
+          : []),
+      ],
+    };
+  },
   component: CampaignDetail,
 });
 
 function CampaignDetail() {
   const { slug } = Route.useParams();
-  const { data: campaign, isLoading } = useCampaign(slug);
-
-  // The route head is static, so name the campaign in the tab once it loads.
-  useEffect(() => {
-    if (campaign?.title) document.title = `${campaign.title} — Theresa Foundation`;
-  }, [campaign?.title]);
+  const { data: campaign, isLoading } = useCampaign(slug, Route.useLoaderData());
 
   if (isLoading) {
     return (

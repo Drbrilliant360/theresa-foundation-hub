@@ -20,6 +20,7 @@ import {
   type TemplateWithInventory,
   type Testimonial,
 } from "@/lib/db-types";
+import { PublicError } from "@/lib/errors";
 import { validate } from "./validate";
 
 const id = z.object({ id: z.string().uuid() });
@@ -163,7 +164,7 @@ export const adminSaveCampaign = createServerFn({ method: "POST" })
       }
     } catch (error) {
       if (pgCode(error) === "23505") {
-        throw new Error("Another campaign already uses that slug.");
+        throw new PublicError("Another campaign already uses that slug.");
       }
       throw error;
     }
@@ -245,7 +246,23 @@ export const adminSetDonationStatus = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await requireAdmin();
     const sql = db();
-    await sql`update donations set status = ${data.status} where id = ${data.id}`;
+    // One statement: change the status and, when the donation becomes (or
+    // stops being) completed, add it to (or take it off) its campaign's totals.
+    await sql`
+      with old as (
+        select status, amount, campaign_id from donations where id = ${data.id} for update
+      ),
+      changed as (
+        update donations set status = ${data.status} where id = ${data.id}
+      )
+      update campaigns c set
+        raised_amount = greatest(0, c.raised_amount +
+          case when ${data.status} = 'completed' then old.amount else -old.amount end),
+        donor_count = greatest(0, c.donor_count +
+          case when ${data.status} = 'completed' then 1 else -1 end)
+      from old
+      where c.id = old.campaign_id
+        and (old.status = 'completed') <> (${data.status} = 'completed')`;
     return { ok: true };
   });
 
@@ -355,7 +372,7 @@ export const adminRevokeAdmin = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const admin = await requireAdmin();
     // Admins cannot remove their own access, so the site always keeps one.
-    if (admin.id === data.userId) throw new Error("You cannot revoke your own admin access.");
+    if (admin.id === data.userId) throw new PublicError("You cannot revoke your own admin access.");
     const sql = db();
     await sql`delete from user_roles where user_id = ${data.userId} and role = 'admin'`;
     return { ok: true };

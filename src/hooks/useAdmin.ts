@@ -1,5 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { claimAdmin } from "@/lib/api/auth.functions";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   adminListCampaigns,
   adminListDonations,
@@ -15,14 +14,6 @@ import { useAuth } from "@/hooks/useAuth";
 export function useIsAdmin() {
   const { user, loading } = useAuth();
   return { isAdmin: user?.isAdmin ?? false, loading };
-}
-
-export function useClaimAdmin() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: () => claimAdmin(),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["session"] }),
-  });
 }
 
 /* ---------------- Reads ---------------- */

@@ -23,6 +23,13 @@ import {
 import { heroImage, aboutImage, savannaImage } from "@/lib/images";
 import { formatTZS, formatCompact } from "@/lib/format";
 import { useCampaigns, useFaqs, useImpactStats, useTestimonials } from "@/hooks/useData";
+import { loadPublic } from "@/lib/api/load";
+import {
+  getImpactStats,
+  listCampaigns,
+  listFaqs,
+  listTestimonials,
+} from "@/lib/api/public.functions";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -44,6 +51,15 @@ export const Route = createFileRoute("/")({
       },
     ],
   }),
+  loader: async () => {
+    const [campaigns, stats, testimonials, faqs] = await Promise.all([
+      loadPublic(() => listCampaigns({ data: { featuredOnly: false } })),
+      loadPublic(() => getImpactStats()),
+      loadPublic(() => listTestimonials()),
+      loadPublic(() => listFaqs()),
+    ]);
+    return { campaigns, stats, testimonials, faqs };
+  },
   component: Index,
 });
 
@@ -95,10 +111,13 @@ const allocation = [
 ];
 
 function Index() {
-  const { data: campaigns, isLoading: campaignsLoading } = useCampaigns();
-  const { data: stats } = useImpactStats();
-  const { data: testimonials } = useTestimonials();
-  const { data: faqs } = useFaqs();
+  const loaded = Route.useLoaderData();
+  const { data: campaigns, isLoading: campaignsLoading } = useCampaigns({
+    initial: loaded.campaigns,
+  });
+  const { data: stats } = useImpactStats(loaded.stats);
+  const { data: testimonials } = useTestimonials(loaded.testimonials);
+  const { data: faqs } = useFaqs(loaded.faqs);
   const featured = (campaigns ?? []).slice(0, 6);
 
   return (
